@@ -1,0 +1,208 @@
+---
+title: Backups
+description: Scheduled, deduplicated backups of your servers with MauriceNino/backup
+---
+
+The image has no built-in backups. Use [MauriceNino/backup](https://github.com/MauriceNino/backup) for them: one backup
+container on the host backs up all servers that ask for it through labels, with [restic](https://restic.net). Backups
+are incremental, deduplicated and encrypted, and can go to a local directory, to remote storage like S3, or to both,
+each with its own schedule and retention.
+
+This page shows the Minecraft-specific parts. The [backup docs](https://mauricenino.github.io/backup/docs/) cover
+everything else: locations, schedules, notifications and restoring.
+
+## Labels for a Server
+
+A Paper server needs these labels:
+
+```yaml
+services:
+  survival:
+    image: ghcr.io/mauricenino/minecraft-server:latest
+    stop_grace_period: 2m
+    environment:
+      TYPE: PAPER
+      ACCEPT_EULA: 'true'
+    volumes:
+      - ./data/survival:/data/runtime
+    labels:
+      backup.enable: 'true'
+      backup.paths: /data/runtime
+      backup.exclude: '*.jar,cache,libraries,versions,logs'
+      backup.pre: |
+        mc-rcon save-off
+        mc-rcon "save-all flush"
+      backup.post: |
+        mc-rcon save-on
+```
+
+- **`backup.paths`:** only the runtime directory is backed up, not your [templates](../templates), which you keep
+  elsewhere.
+- **`backup.exclude`:** leaves out what the image downloads again on start: the server and plugin jars, libraries,
+  caches and logs. Plugin data and configs are kept. If you load plugins from URLs that may go away, keep their jars
+  with `!plugins/*.jar` after `*.jar`.
+- **`backup.pre`:** turns off automatic saving and writes the worlds to disk through [`mc-rcon`](../scripts#mc-rcon), so
+  they don't change while they're read. Players keep playing.
+- **`backup.post`:** turns saving back on. It also runs when the backup fails.
+
+Proxies have no worlds, so they need no hooks:
+
+```yaml
+labels:
+  backup.enable: 'true'
+  backup.paths: /data/runtime
+  backup.exclude: '*.jar,cache,libraries,logs'
+```
+
+## A Whole Network
+
+A Velocity proxy, two Paper servers and a MariaDB database, for example for LuckPerms. The servers are backed up every
+night, and the lobby stays on the local disk. All of them keep the snapshots of the last 3 days, 2 weeks and 2 months.
+The database is dumped every hour, and also keeps the last 24 hours on the local disk:
+
+```yaml
+name: network
+
+services:
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: change-me
+    volumes:
+      - mariadb:/var/lib/mysql
+    labels:
+      backup.enable: 'true'
+      backup.stdin.preset: mariadb
+      backup.schedule: '@hourly'
+      backup.retention.local: hourly=24,daily=3,weekly=2,monthly=2
+
+  proxy:
+    image: ghcr.io/mauricenino/minecraft-server:latest
+    stop_grace_period: 2m
+    ports:
+      - '25565:25565'
+    environment:
+      TYPE: VELOCITY
+    volumes:
+      - ./data/proxy:/data/runtime
+    labels:
+      backup.enable: 'true'
+      backup.paths: /data/runtime
+      backup.exclude: '*.jar,cache,libraries,logs'
+
+  lobby:
+    image: ghcr.io/mauricenino/minecraft-server:latest
+    stop_grace_period: 2m
+    environment:
+      TYPE: PAPER
+      ACCEPT_EULA: 'true'
+    volumes:
+      - ./data/lobby:/data/runtime
+    labels:
+      backup.enable: 'true'
+      backup.locations: local
+      backup.paths: /data/runtime
+      backup.exclude: '*.jar,cache,libraries,versions,logs'
+      backup.pre: |
+        mc-rcon save-off
+        mc-rcon "save-all flush"
+      backup.post: |
+        mc-rcon save-on
+
+  survival:
+    image: ghcr.io/mauricenino/minecraft-server:latest
+    stop_grace_period: 2m
+    environment:
+      TYPE: PAPER
+      ACCEPT_EULA: 'true'
+    volumes:
+      - ./data/survival:/data/runtime
+    labels:
+      backup.enable: 'true'
+      backup.paths: /data/runtime
+      backup.exclude: '*.jar,cache,libraries,versions,logs'
+      backup.pre: |
+        mc-rcon save-off
+        mc-rcon "save-all flush"
+      backup.post: |
+        mc-rcon save-on
+
+  backup:
+    image: ghcr.io/mauricenino/backup:latest
+    environment:
+      BACKUP_LOCATIONS: |
+        local:
+          repository: /repos/local
+          password_file: /run/secrets/restic-password
+        s3:
+          repository: s3:https://s3.eu-central-1.amazonaws.com/my-bucket/minecraft
+          password_file: /run/secrets/restic-password
+          env:
+            AWS_ACCESS_KEY_ID: AKIA...
+            AWS_SECRET_ACCESS_KEY: ...
+      BACKUP_JOBS: |
+        defaults:
+          schedule: '0 4 * * *'
+          locations: [local, s3]
+          retention:
+            daily: 3
+            weekly: 2
+            monthly: 2
+    secrets:
+      - restic-password
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./backups:/repos/local
+      - backup-state:/state
+
+secrets:
+  restic-password:
+    file: ./restic-password.txt
+
+volumes:
+  mariadb:
+  backup-state:
+```
+
+<Callout title="Important" type="warn">
+  Keep the restic password somewhere other than the server. Backups are encrypted with it, and can't be restored without
+  it.
+</Callout>
+
+The backup container uses the Docker socket to run the hooks in the servers, and to start short-lived helper containers
+that read their data. Access to the socket is root access to the host. To limit it with a socket proxy, and to mount the
+data yourself so the backup container never creates containers, see
+[Security](https://mauricenino.github.io/backup/docs/security/).
+
+## Checking and Restoring
+
+Run all commands in the backup container. The job of a server is named after the Compose project and service, like
+`network-survival`:
+
+```bash
+# What was found, and when it runs next
+docker compose exec backup cli jobs
+
+# Back up a server right now
+docker compose exec backup cli run network-survival
+
+# List its snapshots and the files in one
+docker compose exec backup cli snapshots network-survival
+docker compose exec backup cli files network-survival latest /data/runtime/world
+```
+
+To put a server back to an earlier state, restore in place. The server is stopped, the data is swapped, and the server
+starts again. The old data is kept in a `.before-restore-<time>` folder:
+
+```bash
+docker compose exec backup cli restore network-survival yesterday --in-place
+```
+
+The server downloads the excluded files again on start. Restoring the database loads the dump into the running MariaDB:
+
+```bash
+docker compose exec backup cli restore network-mariadb yesterday
+```
+
+To get back only some files, like the data of one player, or to restore into a directory instead, see
+[Restoring](https://mauricenino.github.io/backup/docs/restore/).
