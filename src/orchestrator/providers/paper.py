@@ -23,8 +23,16 @@ class PaperProvider(AbstractPlatformProvider):
         versions = [v for group in data["versions"].values() for v in group]
 
         for version in versions:
-            if allow_snapshots or not version.endswith("-SNAPSHOT"):
+            if allow_snapshots:
                 return version
+            if version.endswith("-SNAPSHOT"):
+                continue
+            # Skip versions that only have pre-releases (like 26.4-rc-2), they have no STABLE builds yet
+            try:
+                await self._resolve_latest_build(client, version, ["STABLE"])
+            except RuntimeError:
+                continue
+            return version
         raise RuntimeError(f"No stable {self.project} versions found")
 
     async def _resolve_latest_build(
