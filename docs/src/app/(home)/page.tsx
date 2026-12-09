@@ -63,7 +63,7 @@ const platforms = [
   { name: 'BungeeCord', color: '#EAB308' },
 ];
 
-const pluginLoaders = [
+const providers = [
   { name: 'Modrinth', color: '#1bd96a' },
   { name: 'Hangar', color: '#1a5feb' },
   { name: 'Spiget', color: '#de8825' },
@@ -102,7 +102,8 @@ export default function HomePage() {
           </h1>
           <p className="mx-auto mb-10 max-w-2xl text-lg text-fd-muted-foreground md:text-xl">
             A modular Python utility and Docker environment to manage Minecraft server instances.
-            Dynamic plugin resolution, sigil-based config merging, and automated RCON injection.
+            Dynamic plugin, mod and datapack resolution, sigil-based config merging, and automated
+            RCON injection.
           </p>
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
@@ -190,21 +191,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Supported Plugins */}
+      {/* Supported Providers */}
       <section className="border-b border-fd-border bg-fd-card/50 py-20 flex flex-col gap-16">
         <div className="mx-auto max-w-6xl px-6 flex flex-col gap-4">
-          <h2 className="mb-4 text-center text-2xl font-bold">Supported Plugin Loaders</h2>
+          <h2 className="mb-4 text-center text-2xl font-bold">Supported Providers</h2>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            {pluginLoaders.map((pluginLoader) => (
+            {providers.map((provider) => (
               <div
-                key={pluginLoader.name}
+                key={provider.name}
                 className="flex items-center gap-2 rounded-full border border-fd-border bg-fd-background px-5 py-2.5 text-sm font-medium transition-all hover:scale-105"
               >
                 <div
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: pluginLoader.color }}
+                  style={{ backgroundColor: provider.color }}
                 />
-                {pluginLoader.name}
+                {provider.name}
               </div>
             ))}
           </div>

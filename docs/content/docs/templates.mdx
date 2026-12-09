@@ -49,7 +49,7 @@ volumes:
 The orchestrator will first copy and merge everything inside `shared-base`, and then apply `survival-overrides` on top.
 `creative-overrides` is ignored. A template that doesn't exist is skipped with a warning.
 
-Templates are applied on every start, before plugins are installed, and again with
+Templates are applied on every start, before plugins, mods and datapacks are installed, and again with
 [`mc-orchestrator reapply`](../scripts#mc-orchestrator-reapply).
 
 <Callout title="Variable Interpolation" type="info">

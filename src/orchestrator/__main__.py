@@ -127,8 +127,8 @@ async def _install_artifacts(
         mc_version=mc_version,
         plugins_dir=config.artifact_dir(kind),
         lockfile=lockfile,
-        strategy=config.plugins_update_strategy,
-        check_cache_seconds=config.plugins_check_cache_seconds,
+        strategy=config.downloads_update_strategy,
+        check_cache_seconds=config.downloads_check_cache_seconds,
         offline=offline,
         tokens=config.api_tokens,
         wasm_plugins_dir=config.wasm_plugins_dir if kind == ArtifactKind.PLUGIN else None,
@@ -361,12 +361,12 @@ def healthcheck_cmd() -> None:
 
 
 @cli.command("update")
-@click.option(
-    "--plugin", "-p", help="Update a single plugin, mod or datapack by its lockfile entry (e.g. modrinth:luckperms)"
-)
-def update_cmd(plugin: str | None) -> None:
+@click.option("--only", help="Update a single plugin, mod or datapack by its lock key (e.g. modrinth:luckperms)")
+# The name before mods and datapacks existed, still accepted
+@click.option("--plugin", "-p", "plugin", hidden=True)
+def update_cmd(only: str | None, plugin: str | None) -> None:
     """Download plugin, mod and datapack updates. Restart the server afterwards to load them."""
-    _run_async(_async_update(plugin), "update")
+    _run_async(_async_update(only or plugin), "update")
 
 
 def main() -> None:

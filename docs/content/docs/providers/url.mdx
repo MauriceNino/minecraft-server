@@ -1,14 +1,14 @@
 ---
 title: Direct URL
-description: Using the direct URL plugin provider
+description: Downloading plugins, mods and datapacks from a direct link
 ---
 
-Sometimes plugins aren't hosted on a supported repository, or you want to use a specific build from a CI server. You can
-specify a direct download link.
+Sometimes plugins, mods or datapacks aren't hosted on a supported repository, or you want to use a specific build from a
+CI server. You can specify a direct download link.
 
 ## Usage
 
-Use the `url:` prefix followed by the full HTTP(S) link to the `.jar` file.
+Use the `url:` prefix followed by the full HTTP(S) link to the file.
 
 ```yaml
 environment:
@@ -28,12 +28,12 @@ The orchestrator determines the local filename in the following order:
 
 To detect updates, the orchestrator sends a `HEAD` request (or a `GET` if the host doesn't allow `HEAD`) and uses:
 
-- **Last-Modified:** the modification date becomes the plugin's version.
+- **Last-Modified:** the modification date becomes the entry's version.
 - **ETag:** used as the version if there is no modification date.
 
 <Callout title="Hint" type="info">
   If the server sends neither, updates can't be detected and the file is only downloaded once. To force a new download,
-  change the URL (for example add `?v=2`) or delete the JAR from the plugins folder.
+  change the URL (for example add `?v=2`) or delete the downloaded file.
 </Callout>
 
 There are no platform or Minecraft version checks for direct URLs. The URL can't contain `@` or `[`, as these separate

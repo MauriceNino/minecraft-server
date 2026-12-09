@@ -41,7 +41,7 @@ class CustomProvider(AbstractPlatformProvider):
         if version in ("latest", "experimental"):
             console.print(
                 "  [info]🛈[/info] Set VERSION to the Minecraft version of the custom JAR "
-                "to check plugins and Java against it"
+                "to check plugins, datapacks and Java against it"
             )
             mc_version = UNKNOWN_MC_VERSION
         else:

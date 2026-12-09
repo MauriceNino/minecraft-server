@@ -35,31 +35,31 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
     this to `true` to write `eula=true` to `eula.txt`. Proxies don't need it.
   - **Default:** `false`
 
-## Plugins & Configuration
+## Plugins, Mods, Datapacks & Configuration
 
 These have their own pages:
 
-- **`PLUGINS`**: The plugins to install, one per line. See [Plugin Providers](../plugins).
+- **`PLUGINS`**: The plugins to install, one per line. See [Plugins](../plugins).
 - **`MODS`**: The mods to install on Fabric and NeoForge, one per line. See [Mods](../mods).
 - **`DATAPACKS`**: The datapacks to install into the world, one per line. See [Datapacks](../datapacks).
 - **`APPLIED_TEMPLATES`**: The template folders to apply, one per line. See [Templates](../templates).
 - **`CONFIG_PATHS`** and **`CONFIG_<key>`**: Config files written from environment variables. See
   [Configuration Injection](../config).
 
-- **`PLUGINS_UPDATE_STRATEGY`**
-  - **Description:** Controls how the orchestrator handles plugin (and mod and datapack) updates on startup.
+- **`DOWNLOADS_UPDATE_STRATEGY`**
+  - **Description:** Controls how the orchestrator updates plugins, mods and datapacks on startup. See
+    [Update Strategies](../providers#update-strategies).
   - **Options:**
-    - `manual`: Installs newly added plugins and removes orphans, but never updates installed plugins.
-    - `auto`: (Default) Downloads updates and removes orphans; continues on download failure.
-    - `force`: Downloads updates and removes orphans; fails on any download failure.
+    - `manual`: Installs new entries and removes deleted ones, but never updates installed ones.
+    - `auto`: (Default) Downloads updates and removes deleted entries; continues on download failure.
+    - `force`: Downloads updates and removes deleted entries; fails on any download failure.
   - **Default:** `auto`
 
-- **`PLUGINS_CHECK_CACHE`**
-  - **Description:** Defines how long plugin (and mod and datapack) update-checks are considered fresh. When set, the
-    orchestrator will skip re-checking (and re-downloading) **already-installed plugins** if the last full check
-    happened within this window. New plugins are always downloaded and obsolete plugins are always removed, regardless
-    of this setting. This is useful during development to avoid hammering provider APIs when restarting the server
-    frequently.
+- **`DOWNLOADS_CHECK_CACHE`**
+  - **Description:** Defines how long update checks of plugins, mods and datapacks are considered fresh. Within this
+    window, the orchestrator skips re-checking **installed entries**. New entries are always downloaded and deleted ones
+    always removed, regardless of this setting. This is useful during development to avoid hammering provider APIs when
+    restarting the server frequently.
   - **Format:** A number followed by a unit — `s` (seconds), `m` (minutes), `h` (hours), or `d` (days). Examples: `30s`,
     `5m`, `2h`.
   - **Default:** `5m`
@@ -189,18 +189,19 @@ environment:
 The tokens are only sent to the API they belong to, not to the hosts the files are downloaded from.
 
 - **`GITHUB_TOKEN`**
-  - **Description:** A GitHub Personal Access Token, used for `github:` plugins. It raises the GitHub API rate limit
-    from 60 to 5,000 requests per hour. See [GitHub plugins](../plugins/github#rate-limiting--authentication).
+  - **Description:** A GitHub Personal Access Token, used for `github:` entries in `PLUGINS`, `MODS` and `DATAPACKS`. It
+    raises the GitHub API rate limit from 60 to 5,000 requests per hour. See
+    [GitHub](../providers/github#rate-limiting--authentication).
   - **Default:** unset (unauthenticated requests)
 
 - **`CURSEFORGE_API_KEY`**
-  - **Description:** The API key for the CurseForge API. Required for `curseforge:` plugins. See
-    [CurseForge plugins](../plugins/curseforge).
+  - **Description:** The API key for the CurseForge API. Required for `curseforge:` entries. See
+    [CurseForge](../providers/curseforge).
   - **Default:** unset
 
 - **`PUMPKIN_MARKET_TOKEN`**
   - **Description:** A Pumpkin Market API key (`pmk_...`) with the "Download Plugins" scope, for paid `pumpkin:` plugins
-    your account owns. Free plugins don't need it. See [Pumpkin Market plugins](../plugins/pumpkin#paid-plugins).
+    your account owns. Free plugins don't need it. See [Pumpkin Market plugins](../providers/pumpkin#paid-plugins).
   - **Default:** unset
 
 ## RCON Variables

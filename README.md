@@ -3,7 +3,7 @@
     <img src="docs/public/banner.png" alt="MauriceNino/minecraft-server" width="100%" style="border-radius: 25px;">
   </h1>
   
-  <p><b>Docker image that sets up and runs Minecraft servers and proxies from environment variables: server JAR, plugins, config templates and RCON.</b></p>
+  <p><b>Docker image that sets up and runs Minecraft servers and proxies from environment variables: server JAR, plugins, mods, datapacks, config templates and RCON.</b></p>
 
   [![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
   [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
@@ -13,7 +13,7 @@
 
 ## Overview
 
-On every start, the container downloads the server JAR, installs and updates your plugins, applies your config templates and then launches the server. Everything is declared in environment variables, so the whole server lives in your `docker-compose.yml`.
+On every start, the container downloads the server JAR, installs and updates your plugins, mods and datapacks, applies your config templates and then launches the server. Everything is declared in environment variables, so the whole server lives in your `docker-compose.yml`.
 
 📖 **[Documentation](https://mauricenino.github.io/minecraft-server/)**
 

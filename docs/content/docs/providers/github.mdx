@@ -1,10 +1,10 @@
 ---
 title: GitHub
-description: Using the GitHub Releases plugin provider
+description: Downloading plugins, mods and datapacks from GitHub Releases
 ---
 
-The GitHub provider resolves plugins directly from **GitHub Releases**. It is ideal for projects that publish their
-plugin JARs as release assets on GitHub but are not listed on any of the other supported repositories.
+The GitHub provider downloads plugins, mods and datapacks from **GitHub Releases**. It is ideal for projects that
+publish their files as release assets on GitHub but are not listed on any of the other supported repositories.
 
 ## Usage
 
@@ -17,8 +17,8 @@ environment:
     github:EssentialsX/Essentials[regex=^EssentialsX-[0-9.]+\.jar$]@latest
 ```
 
-GitHub releases carry no compatibility metadata, so there are no platform or Minecraft version checks, and the `!` flag
-has no effect.
+In `PLUGINS` and `MODS` the release's `.jar` asset is downloaded, in `DATAPACKS` its `.zip` asset. GitHub releases carry
+no compatibility metadata, so there are no platform or Minecraft version checks, and the `!` flag has no effect.
 
 <Callout title="Hint" type="info">
   The `owner/repo` slug is the last two path segments of any GitHub repository URL.
@@ -41,19 +41,21 @@ The GitHub provider supports the same version aliases used by every other provid
   Tag](/github_release_tag.png)
 </Callout>
 
-## JAR Asset Selection
+## Asset Selection
 
-GitHub releases can contain multiple file assets. The orchestrator picks the correct JAR automatically:
+GitHub releases can contain multiple file assets. The orchestrator picks the correct one automatically:
 
-1. **Filter to `.jar` files** — all other assets (source archives, zip files, etc.) are ignored.
-2. **Exactly one JAR** -> that file is used directly.
-3. **Multiple JARs** -> the file whose name contains a loader keyword for your platform is selected (the same keywords
-   as the [Modrinth loaders](../modrinth#smart-filtering), e.g. for Paper: `paper`, `spigot` or `bukkit`).
-4. **Zero JARs, or the selection is still ambiguous** -> an error is raised, with a hint to use the `regex=` parameter.
+1. **Filter by file type** — `.jar` files for `PLUGINS` and `MODS`, `.zip` files for `DATAPACKS`. All other assets are
+   ignored.
+2. **Exactly one file** -> that file is used directly.
+3. **Multiple files** -> the file whose name contains a loader keyword for your platform is selected (the same keywords
+   as the [Modrinth loaders](../modrinth#smart-filtering), e.g. for Paper: `paper`, `spigot` or `bukkit`, and `datapack`
+   for datapacks).
+4. **No file, or the selection is still ambiguous** -> an error is raised, with a hint to use the `regex=` parameter.
 
 ## The `regex` Parameter
 
-When a release publishes multiple JARs that cannot be automatically disambiguated, you can pin the exact file using a
+When a release publishes multiple files that cannot be automatically disambiguated, you can pin the exact file using a
 regular expression:
 
 ```yaml
@@ -62,9 +64,9 @@ PLUGINS: |
 ```
 
 <Callout title="Note" type="info">
-  The pattern is a Python regular expression that is searched for in each asset name (all assets, not only JARs), so it
-  matches anywhere in the name unless you anchor it with `^` and `$`. Exactly **one** file must match — the orchestrator
-  will error if zero or multiple files match, so you can refine the pattern accordingly.
+  The pattern is a Python regular expression that is searched for in each asset name (all assets, not only `.jar` or
+  `.zip` files), so it matches anywhere in the name unless you anchor it with `^` and `$`. Exactly **one** file must
+  match — the orchestrator will error if zero or multiple files match, so you can refine the pattern accordingly.
 </Callout>
 
 ## Rate Limiting & Authentication
@@ -72,11 +74,11 @@ PLUGINS: |
 <Callout title="Important" type="warn">
 The GitHub API allows only **60 unauthenticated requests per hour** per IP address. Since the
 orchestrator checks releases on every container boot, you may hit this limit if you have many
-GitHub-sourced plugins or restart frequently.
+`github:` entries or restart frequently.
 
-The orchestrator makes **one request per GitHub plugin** whenever plugins are checked for updates. For example, with 10
-GitHub-sourced plugins, every check makes 10 requests. Restarts within
-[`PLUGINS_CHECK_CACHE`](../#development-check-cache-plugins_check_cache) don't check again.
+The orchestrator makes **one request per `github:` entry** whenever updates are checked. For example, with 10 of them,
+every check makes 10 requests. Restarts within
+[`DOWNLOADS_CHECK_CACHE`](../#development-check-cache-downloads_check_cache) don't check again.
 
 To increase the limit to **5,000 requests per hour**, set the `GITHUB_TOKEN` environment variable to a
 [Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)

@@ -1,0 +1,136 @@
+---
+title: Providers
+description: Where plugins, mods and datapacks are downloaded from, and how they are kept up to date
+---
+
+[`PLUGINS`](../plugins), [`MODS`](../mods) and [`DATAPACKS`](../datapacks) all list what to download in the same way.
+Everything is resolved and downloaded before your server starts.
+
+## Defining Entries
+
+Each variable accepts a multiline string with one entry per line:
+
+- **Format:** `provider:identifier[params]@version`. `[params]` is optional, and without `@version` the entry uses
+  `@latest`.
+- **Default:** empty, nothing is downloaded.
+
+The `provider:identifier` part is the entry's **lock key**, which identifies it in `server-lock.json` and in
+[`mc-orchestrator update --only`](../scripts#mc-orchestrator-update).
+
+```yaml
+environment:
+  PLUGINS: |
+    modrinth:luckperms@latest
+    hangar:ViaVersion@latest
+    # spiget:12345
+    url:https://custom.host/plugin-1.0.jar
+```
+
+<Callout title="Note" type="info">
+  You can comment out individual entries by prefixing the line with `#`.
+</Callout>
+
+## Providers
+
+Each provider handles version resolution and platform compatibility differently.
+
+| Provider                        | Plugins | Mods | Datapacks | Notes                                                 |
+| ------------------------------- | ------- | ---- | --------- | ----------------------------------------------------- |
+| [**Modrinth**](modrinth)        | ✓       | ✓    | ✓         | Filters by loader and Minecraft version. Recommended. |
+| [**Hangar**](hangar)            | ✓       |      |           | PaperMC's repository, for Paper, Velocity, Waterfall. |
+| [**SpigotMC (Spiget)**](spiget) | ✓       |      |           | SpigotMC resources by their ID.                       |
+| [**CurseForge**](curseforge)    | ✓       | ✓    | ✓         | Requires an API key.                                  |
+| [**GitHub Releases**](github)   | ✓       | ✓    | ✓         | The assets of a repository's releases.                |
+| [**Direct URLs**](url)          | ✓       | ✓    | ✓         | Any direct link.                                      |
+| [**Pumpkin Market**](pumpkin)   | ✓       |      |           | WebAssembly plugins for Pumpkin.                      |
+
+## Version Aliases & Flags
+
+Across most providers, you can use special aliases and flags in the `@version` part:
+
+- **`@latest`** (or `@stable`): Resolves to the newest stable release that supports your server's Minecraft version.
+- **`@experimental`** (or `@beta`): Resolves to a newer pre-release (beta, alpha or snapshot) that supports your
+  server's Minecraft version. What exactly counts differs per provider, see their pages.
+- **Specific version**: Pins the entry to that version. The format depends on the provider.
+- **`!` flag**: Appending `!` (e.g., `@latest!`) forces the orchestrator to ignore compatibility filters. Use this if a
+  project is known to work but its metadata is incorrect.
+
+## Optional Parameters
+
+Some providers accept additional arguments via the optional `[key=value]` block placed between the identifier and the
+version. Separate multiple parameters with commas:
+
+```yaml
+PLUGINS: |
+  github:EssentialsX/Essentials[regex=^EssentialsX-[0-9.]+\.jar$]@latest
+```
+
+| Parameter  | Providers                                                                  | Purpose                                       |
+| ---------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| `platform` | [Modrinth](modrinth#override-platform), [Hangar](hangar#override-platform) | Use another platform than your `TYPE` maps to |
+| `regex`    | [GitHub](github#the-regex-parameter)                                       | Pick the release asset to download            |
+
+## Caching & Removal
+
+The orchestrator tracks everything it installs in `server-lock.json` inside the runtime directory.
+
+- **Caching:** If `luckperms@latest` resolves to version `v5.4.133`, this is saved to the lockfile. On the next start,
+  the orchestrator compares the current remote `latest` version to the lockfile's version. If it matches, the download
+  is skipped. Files that were deleted or modified on disk (checked by checksum) are downloaded again.
+- **Removal:** If you delete a line from `PLUGINS`, `MODS` or `DATAPACKS`, the orchestrator deletes its file on the next
+  start.
+
+### Development Check Cache (`DOWNLOADS_CHECK_CACHE`)
+
+When iterating quickly — e.g. restarting your development server many times — the orchestrator would otherwise hit
+provider APIs on every boot. `DOWNLOADS_CHECK_CACHE` defaults to `5m`, meaning installed entries are only re-checked at
+most once every 5 minutes. You can override it:
+
+```yaml
+environment:
+  DOWNLOADS_CHECK_CACHE: 30m # only re-check installed entries every 30 minutes
+  # DOWNLOADS_CHECK_CACHE: 0s  # disable the cache and always check on startup
+```
+
+The timestamp of the last full check is stored in `server-lock.json`. While the cache is valid:
+
+- **Installed entries are skipped** — no API calls, no version comparisons.
+- **New entries are still installed** — anything added that isn't in the lockfile yet is downloaded.
+- **Removed entries are still cleaned up** — their files are deleted as usual.
+
+The `mc-orchestrator update` command always bypasses this cache and performs a full update.
+
+## Dependencies
+
+<Callout title="Note" type="info">
+  Dependencies are not installed automatically.
+</Callout>
+
+Modrinth and Hangar list the projects a version requires, and the orchestrator prints a warning when one of them is
+missing from the list:
+
+```
+⚠ hangar:Multiverse-Inventories requires Multiverse-Core, which is not in PLUGINS
+```
+
+A dependency counts as present when the name or ID of any configured entry matches it, ignoring case and punctuation. It
+can come from any provider, so `spiget:34315` for Vault counts once Vault is installed. Because names are only compared,
+you may see a warning for something you have installed under a different name. You can ignore it then. The check runs
+whenever updates are checked, so it is skipped while `DOWNLOADS_CHECK_CACHE` is still fresh.
+
+## Offline Startup
+
+API requests are retried a few times on network errors and rate limits. If the server JAR can still not be resolved, for
+example because there is no network or an API is down, the server starts with the JAR, plugins, mods and datapacks that
+are already installed, as long as they match your `VERSION` and `BUILD`. Entries that aren't installed yet are reported
+as errors.
+
+## Update Strategies
+
+`DOWNLOADS_UPDATE_STRATEGY` controls how the orchestrator handles downloads and updates on startup.
+
+| Strategy | Behavior                                                                                                                                                                                                                                                       |
+| :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `manual` | Checks for updates, **removes deleted entries** and **downloads new ones**, but **never updates to new versions**. Use this to see what's available without changing anything, then update with [`mc-orchestrator update`](../scripts#mc-orchestrator-update). |
+| `auto`   | **(Default)** Checks for updates, downloads them, and removes deleted entries. If a download fails, it logs an error but **continues starting the server** with the old version.                                                                               |
+| `force`  | Same as `auto`, but the orchestrator will **abort the startup** and fail if anything fails to download or resolve.                                                                                                                                             |

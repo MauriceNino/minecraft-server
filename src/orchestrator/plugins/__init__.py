@@ -297,6 +297,6 @@ async def download_plugins(
 
     if failures and strategy == PluginUpdateStrategy.FORCE:
         raise RuntimeError(
-            f"{kind.capitalize()} installation failed (PLUGINS_UPDATE_STRATEGY=force):\n" + "\n".join(failures)
+            f"{kind.capitalize()} installation failed (DOWNLOADS_UPDATE_STRATEGY=force):\n" + "\n".join(failures)
         )
     return failures

@@ -29,6 +29,10 @@ def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         "PLUGINS",
         "MODS",
         "DATAPACKS",
+        "DOWNLOADS_UPDATE_STRATEGY",
+        "DOWNLOADS_CHECK_CACHE",
+        "PLUGINS_UPDATE_STRATEGY",
+        "PLUGINS_CHECK_CACHE",
         "APPLIED_TEMPLATES",
         "CONFIG_PATHS",
         "GITHUB_TOKEN",
@@ -204,7 +208,7 @@ class TestUpdate:
         _mock_modrinth(httpx_mock, "alpha", "2.0")
         _mock_modrinth(httpx_mock, "beta", "2.0", is_optional=True)
 
-        result = _invoke("update", "-p", "modrinth:alpha")
+        result = _invoke("update", "--only", "modrinth:alpha")
 
         assert result.exit_code == 0, result.output
         plugins = sorted(p.name for p in (tmp_path / "runtime" / "plugins").iterdir())
@@ -274,7 +278,7 @@ class TestCheckUpdates:
         self, tmp_path: Path, httpx_mock: HTTPXMock, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("PLUGINS", "modrinth:alpha")
-        monkeypatch.setenv("PLUGINS_UPDATE_STRATEGY", "manual")
+        monkeypatch.setenv("DOWNLOADS_UPDATE_STRATEGY", "manual")
         _install_plugin(tmp_path, "alpha", "1.0")
         _mock_paper(httpx_mock)
         _mock_modrinth(httpx_mock, "alpha", "2.0")
@@ -283,7 +287,7 @@ class TestCheckUpdates:
 
         assert result.exit_code == 0, result.output
         assert "run mc-orchestrator update to install" in result.plain
-        assert "Update one: mc-orchestrator update -p <key shown above>" in result.plain
+        assert "Update one: mc-orchestrator update --only <key shown above>" in result.plain
 
     def test_no_plugins(self) -> None:
         result = _invoke("check-updates")

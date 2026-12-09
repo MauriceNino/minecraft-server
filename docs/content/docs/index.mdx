@@ -8,7 +8,8 @@ description: Overview of MauriceNino/minecraft-server features and philosophy
 Welcome to **MauriceNino/minecraft-server**.
 
 This Docker image sets up and runs Minecraft servers and proxies from environment variables: it downloads the server
-JAR, installs and updates plugins, applies config templates and enables RCON, then starts the server.
+JAR, installs and updates plugins, mods and datapacks, applies config templates and enables RCON, then starts the
+server.
 
 ## Why MauriceNino/minecraft-server?
 
@@ -32,4 +33,5 @@ mounts and complex deployment pipelines.
 - **RCON**: enabled automatically, with [`mc-rcon`](scripts#mc-rcon) for a console inside the container.
 - **[Health check](docker#health-check)**: Docker shows the container as healthy once players can connect.
 
-If an API is unreachable on startup, the server starts with the JAR and plugins that are already installed.
+If an API is unreachable on startup, the server starts with the JAR, plugins, mods and datapacks that are already
+installed.

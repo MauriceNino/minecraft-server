@@ -1,10 +1,10 @@
 ---
 title: CurseForge
-description: Using the CurseForge plugin provider
+description: Downloading plugins, mods and datapacks from CurseForge
 ---
 
-CurseForge is one of the oldest Minecraft hosting platforms, housing thousands of "Bukkit" plugins and mods. The
-orchestrator uses the [CurseForge API](https://console.curseforge.com/) to resolve and download these files.
+CurseForge is one of the oldest Minecraft hosting platforms, housing thousands of Bukkit plugins, mods and datapacks.
+The orchestrator uses the [CurseForge API](https://console.curseforge.com/) to resolve and download these files.
 
 <Callout title="Important" type="warn">
 CurseForge requires an **API Key**. Unlike other providers, you cannot use this provider without
@@ -54,9 +54,9 @@ CurseForge supports standard version aliases, but **specific versions must be nu
 ## The Force Flag (`!`)
 
 The CurseForge provider assumes compatibility only with Bukkit-based servers (**PAPER**, **PURPUR**, **FOLIA**,
-**SPIGOT**, **BUKKIT** and **CUSTOM**) and the mod loaders **FABRIC** and **NEOFORGE**. If you use it with a different
-server type (like Velocity), the orchestrator will raise an error. Files are also checked against your exact Minecraft
-version, and for [mods](../../mods) against your loader.
+**SPIGOT**, **BUKKIT** and **CUSTOM**) and the mod loaders **FABRIC** and **NEOFORGE**, and datapacks with every server
+that has a world. If you use it with a different server type (like Velocity), the orchestrator will raise an error.
+Files are also checked against your exact Minecraft version, and for [mods](../../mods) against your loader.
 
 Use the `!` flag to bypass the platform, loader and Minecraft version checks:
 

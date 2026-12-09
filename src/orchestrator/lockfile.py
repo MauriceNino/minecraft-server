@@ -94,7 +94,7 @@ class ServerLockfile:
             os.replace(path, backup)
             console.print(
                 f"  [warning]⚠[/warning] Lockfile is unreadable ({e}), moved it to [label]{backup.name}[/label] "
-                "and starting fresh. Plugins will be re-downloaded."
+                "and starting fresh. Everything is downloaded again."
             )
             return cls(path=path, plugins={}, server=None)
 

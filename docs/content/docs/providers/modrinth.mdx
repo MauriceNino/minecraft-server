@@ -1,24 +1,28 @@
 ---
 title: Modrinth
-description: Using the Modrinth plugin provider
+description: Downloading plugins, mods and datapacks from Modrinth
 ---
 
-Modrinth is a modern, fast, and open-source platform for Minecraft plugins and mods. It is the recommended provider for
-most users due to its clean API and rich metadata.
+Modrinth is a modern, fast, and open-source platform for Minecraft plugins, mods and datapacks. It is the recommended
+provider for most users due to its clean API and rich metadata.
 
 ## Usage
 
-To use a plugin from Modrinth, use the `modrinth:` prefix followed by the project slug or ID.
+To download a project from Modrinth, use the `modrinth:` prefix followed by the project slug or ID.
 
 ```yaml
 environment:
   PLUGINS: |
     modrinth:luckperms@latest
-    modrinth:geyser@latest
+  # On Fabric or NeoForge
+  MODS: |
+    modrinth:lithium
+  DATAPACKS: |
+    modrinth:veinminer
 ```
 
 <Callout title="Hint" type="info">
-  You can find the **Project Slug** in the URL of the plugin page, or the **Project ID** in the options dropdown. Both
+  You can find the **Project Slug** in the URL of the project page, or the **Project ID** in the options dropdown. Both
   work interchangeably. We recommend using the **Project Slug** as it is more readable. ![Modrinth Project
   Slug](/modrinth_project_slug.png) OR (not recommended) ![Modrinth Project ID](/modrinth_project_id.png)
 </Callout>
@@ -28,7 +32,7 @@ environment:
 The orchestrator automatically filters Modrinth versions based on your server's configuration:
 
 - **Platform Loaders:** It only requests versions for the loaders your `TYPE` supports, preferring the first one that
-  has a match:
+  has a match. Entries in `DATAPACKS` always use the `datapack` loader.
 
   | `TYPE`            | Loaders                               |
   | ----------------- | ------------------------------------- |
@@ -43,8 +47,8 @@ The orchestrator automatically filters Modrinth versions based on your server's 
   | `FABRIC`          | `fabric`                              |
   | `NEOFORGE`        | `neoforge`                            |
 
-- **Game Version:** It ensures the plugin version supports your exact Minecraft version (e.g., `1.21.4`). Proxies skip
-  this check, their plugins aren't tied to a Minecraft version.
+- **Game Version:** It ensures the version supports your exact Minecraft version (e.g., `1.21.4`). Proxies skip this
+  check, their plugins aren't tied to a Minecraft version.
 
 ## Version Resolution
 
@@ -58,14 +62,14 @@ Modrinth supports two main version aliases:
 
 <Callout title="Hint" type="info">
   To lock to a specific build, open the version on Modrinth: the **Version ID** is the last part of the URL
-  (`modrinth.com/plugin/<slug>/version/<id>`). The **Version Number** (e.g. `5.4.133`) works as well.
+  (e.g. `modrinth.com/plugin/<slug>/version/<id>`). The **Version Number** (e.g. `5.4.133`) works as well.
   ![Modrinth Version ID](/modrinth_version_id.png)
 </Callout>
 
 ## The Force Flag (`!`)
 
-If you want to bypass the smart filtering (e.g., if a plugin isn't correctly tagged but you know it works), append a `!`
-to the version:
+If you want to bypass the smart filtering (e.g., if a project isn't correctly tagged but you know it works), append a
+`!` to the version:
 
 ```yaml
 PLUGINS: |
@@ -83,7 +87,7 @@ The version itself still needs one of the loaders. To download a version for ano
 
 ## Override Platform
 
-You can manually specify a platform using the `platform` parameter in square brackets. This is useful if a plugin is
+You can manually specify a platform using the `platform` parameter in square brackets. This is useful if a project is
 compatible with your platform but its Modrinth metadata is missing the correct tag (e.g., a plugin that works on Folia
 but only has the Paper tag).
 

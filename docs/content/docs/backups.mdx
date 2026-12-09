@@ -38,9 +38,9 @@ services:
 
 - **`backup.paths`:** only the runtime directory is backed up, not your [templates](../templates), which you keep
   elsewhere.
-- **`backup.exclude`:** leaves out what the image downloads again on start: the server and plugin jars, libraries,
-  caches and logs. Plugin data and configs are kept. If you load plugins from URLs that may go away, keep their jars
-  with `!plugins/*.jar` after `*.jar`.
+- **`backup.exclude`:** leaves out what the image downloads again on start: the server, plugin and mod jars, libraries,
+  caches and logs. Plugin data and configs are kept. If you load plugins or mods from URLs that may go away, keep their
+  jars with `!plugins/*.jar` or `!mods/*.jar` after `*.jar`.
 - **`backup.pre`:** turns off automatic saving and writes the worlds to disk through [`mc-rcon`](../scripts#mc-rcon), so
   they don't change while they're read. Players keep playing.
 - **`backup.post`:** turns saving back on. It also runs when the backup fails.

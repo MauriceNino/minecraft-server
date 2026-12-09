@@ -20,14 +20,14 @@ Mods are installed into `mods/`, and removing a line deletes the mod again.
 
 ## Providers
 
-Mods come from these providers, with the same parameters and version aliases as plugins:
+Mods come from these providers, with the same [format and version aliases](../providers) as plugins:
 
-- [**Modrinth**](../plugins/modrinth): the versions for your loader and Minecraft version.
-- [**CurseForge**](../plugins/curseforge): the files for your loader and Minecraft version. Requires an API key.
-- [**GitHub Releases**](../plugins/github) and [**Direct URLs**](../plugins/url): downloaded as they are.
+- [**Modrinth**](../providers/modrinth): the versions for your loader and Minecraft version.
+- [**CurseForge**](../providers/curseforge): the files for your loader and Minecraft version. Requires an API key.
+- [**GitHub Releases**](../providers/github) and [**Direct URLs**](../providers/url): downloaded as they are.
 
 Like for plugins, dependencies are not installed automatically, but the orchestrator
-[warns about missing ones](../plugins#dependencies).
+[warns about missing ones](../providers#dependencies).
 
 ## Client-Only Mods
 
@@ -36,6 +36,6 @@ the server. Append `!` to the version (e.g. `modrinth:sodium@latest!`) to instal
 
 ## Updates
 
-Mods follow the same rules as plugins: [`PLUGINS_UPDATE_STRATEGY`](../plugins#update-strategies) and
-[`PLUGINS_CHECK_CACHE`](../plugins#development-check-cache-plugins_check_cache) apply to them, and
-[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates them.
+[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates mods, and
+[`DOWNLOADS_UPDATE_STRATEGY`](../providers#update-strategies) decides whether they are updated on startup. Updated mods
+are loaded on the next restart.

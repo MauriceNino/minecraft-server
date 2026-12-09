@@ -127,7 +127,7 @@ class CurseForgeProvider(AbstractPluginProvider):
         if not target_file["downloadUrl"]:
             raise RuntimeError(
                 f"The author of {mod['name']} has disabled third-party downloads on CurseForge. "
-                "Download the JAR manually or use a different provider."
+                "Download the file manually or use a different provider."
             )
 
         return ResolvedPlugin(

@@ -17,7 +17,7 @@ class TestLoadConfig:
         assert config.memory == "1G"
         assert config.rcon_enabled is True
         assert config.rcon_port == 25575
-        assert config.plugins_update_strategy == "auto"
+        assert config.downloads_update_strategy == "auto"
 
     def test_platform_parsing(self) -> None:
         config = load_config(environ={"TYPE": "velocity"})
@@ -208,16 +208,31 @@ class TestLoadConfig:
         config = load_config(environ={})
         assert config.config_overrides == []
 
-    def test_plugins_update_strategy_parsing(self) -> None:
-        config = load_config(environ={"PLUGINS_UPDATE_STRATEGY": "force"})
-        assert config.plugins_update_strategy == "force"
+    def test_downloads_update_strategy_parsing(self) -> None:
+        config = load_config(environ={"DOWNLOADS_UPDATE_STRATEGY": "force"})
+        assert config.downloads_update_strategy == "force"
 
-        config = load_config(environ={"PLUGINS_UPDATE_STRATEGY": "AUTO"})
-        assert config.plugins_update_strategy == "auto"
+        config = load_config(environ={"DOWNLOADS_UPDATE_STRATEGY": "AUTO"})
+        assert config.downloads_update_strategy == "auto"
 
-    def test_invalid_plugins_update_strategy(self) -> None:
-        with pytest.raises(SystemExit, match="Unknown PLUGINS_UPDATE_STRATEGY"):
-            load_config(environ={"PLUGINS_UPDATE_STRATEGY": "INVALID"})
+    def test_invalid_downloads_update_strategy(self) -> None:
+        with pytest.raises(SystemExit, match="Unknown DOWNLOADS_UPDATE_STRATEGY"):
+            load_config(environ={"DOWNLOADS_UPDATE_STRATEGY": "INVALID"})
+
+    def test_old_variable_names_still_work(self) -> None:
+        config = load_config(environ={"PLUGINS_UPDATE_STRATEGY": "manual", "PLUGINS_CHECK_CACHE": "1m"})
+
+        assert config.downloads_update_strategy == "manual"
+        assert config.downloads_check_cache_seconds == 60
+
+    def test_new_variable_name_wins(self) -> None:
+        config = load_config(environ={"DOWNLOADS_CHECK_CACHE": "0s", "PLUGINS_CHECK_CACHE": "1m"})
+
+        assert config.downloads_check_cache_seconds == 0
+
+    def test_invalid_old_variable_names_the_old_variable(self) -> None:
+        with pytest.raises(SystemExit, match="Invalid PLUGINS_CHECK_CACHE"):
+            load_config(environ={"PLUGINS_CHECK_CACHE": "soon"})
 
     def test_api_tokens(self) -> None:
         assert load_config(environ={}).api_tokens == ApiTokens()

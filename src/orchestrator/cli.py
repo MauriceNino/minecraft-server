@@ -118,8 +118,8 @@ class Config:
 
     verbose: bool
     accept_eula: bool
-    plugins_update_strategy: PluginUpdateStrategy
-    plugins_check_cache_seconds: int
+    downloads_update_strategy: PluginUpdateStrategy
+    downloads_check_cache_seconds: int
     api_tokens: ApiTokens
 
     @property
@@ -315,6 +315,14 @@ def _parse_plugin_lines(raw: str, kind: ArtifactKind = ArtifactKind.PLUGIN) -> l
     return [_parse_plugin_spec(line, kind) for line in _parse_multiline(raw) if not line.startswith("#")]
 
 
+def _renamed_variable(env: dict[str, str], name: str, old_name: str, default: str) -> tuple[str, str]:
+    """The name and value of a renamed variable. The old name still works, so existing setups don't break."""
+    for candidate in (name, old_name):
+        if candidate in env:
+            return candidate, env[candidate]
+    return name, default
+
+
 def load_config(environ: dict[str, str] | None = None) -> Config:
     env = environ if environ is not None else dict(os.environ)
 
@@ -394,19 +402,19 @@ def load_config(environ: dict[str, str] | None = None) -> Config:
     verbose = _parse_bool(env.get("VERBOSE", "false"))
     accept_eula = _parse_bool(env.get("ACCEPT_EULA", "false"))
 
-    strategy_raw = env.get("PLUGINS_UPDATE_STRATEGY", "auto").lower()
+    strategy_name, strategy_raw = _renamed_variable(env, "DOWNLOADS_UPDATE_STRATEGY", "PLUGINS_UPDATE_STRATEGY", "auto")
     try:
-        plugins_update_strategy = PluginUpdateStrategy(strategy_raw)
+        downloads_update_strategy = PluginUpdateStrategy(strategy_raw.strip().lower())
     except ValueError:
         valid = ", ".join(t.value for t in PluginUpdateStrategy)
-        msg = f"Unknown PLUGINS_UPDATE_STRATEGY={strategy_raw!r}. Valid options: {valid}"
+        msg = f"Unknown {strategy_name}={strategy_raw!r}. Valid options: {valid}"
         raise SystemExit(msg) from None
 
-    plugins_check_cache_raw = env.get("PLUGINS_CHECK_CACHE", "5m").strip()
+    cache_name, cache_raw = _renamed_variable(env, "DOWNLOADS_CHECK_CACHE", "PLUGINS_CHECK_CACHE", "5m")
     try:
-        plugins_check_cache_seconds = _parse_duration(plugins_check_cache_raw)
+        downloads_check_cache_seconds = _parse_duration(cache_raw)
     except ValueError as e:
-        raise SystemExit(f"Invalid PLUGINS_CHECK_CACHE={plugins_check_cache_raw!r}: {e}") from None
+        raise SystemExit(f"Invalid {cache_name}={cache_raw.strip()!r}: {e}") from None
 
     api_tokens = ApiTokens(
         github=env.get("GITHUB_TOKEN", "").strip() or None,
@@ -442,7 +450,7 @@ def load_config(environ: dict[str, str] | None = None) -> Config:
         jvm_flags=jvm_flags,
         verbose=verbose,
         accept_eula=accept_eula,
-        plugins_update_strategy=plugins_update_strategy,
-        plugins_check_cache_seconds=plugins_check_cache_seconds,
+        downloads_update_strategy=downloads_update_strategy,
+        downloads_check_cache_seconds=downloads_check_cache_seconds,
         api_tokens=api_tokens,
     )

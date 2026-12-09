@@ -17,7 +17,7 @@ environment:
 ```
 
 - **`CUSTOM_JAR`** (required): The server JAR, either an `http(s)://` URL or a path inside the container.
-  - A **URL** is checked on every start with a `HEAD` request, like [`url:` plugins](../../plugins/url). It is
+  - A **URL** is checked on every start with a `HEAD` request, like [`url:` plugins](../../providers/url). It is
     downloaded again when the URL changes, or when the server reports a new `Last-Modified` or `ETag` for it, so a
     "latest" link picks up new builds. If the server sends neither header, a new JAR behind the same URL is not picked
     up: change the URL (for example add `?v=2`) or delete the JAR in the runtime directory to download it again. If the

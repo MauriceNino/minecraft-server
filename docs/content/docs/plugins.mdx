@@ -1,0 +1,37 @@
+---
+title: Plugins
+description: Downloading and managing plugins for Bukkit-based servers and proxies
+---
+
+Paper and the other Bukkit-based servers, Pumpkin and the proxies load plugins. You list them in the `PLUGINS` variable,
+one plugin per line, in the format `provider:identifier[params]@version`. See [Providers](../providers) for the format,
+version aliases and update settings.
+
+```yaml
+environment:
+  TYPE: PAPER
+  PLUGINS: |
+    modrinth:luckperms
+    hangar:ViaVersion@latest
+    url:https://example.com/my-plugin-1.0.jar
+```
+
+Plugins are installed into `plugins/`, and removing a line deletes the plugin again. Vanilla loads no plugins, and the
+mod loaders Fabric and NeoForge load [mods](../mods) instead.
+
+## Providers
+
+Plugins come from every provider:
+
+- [**Modrinth**](../providers/modrinth) and [**Hangar**](../providers/hangar): the versions for your platform and
+  Minecraft version.
+- [**SpigotMC (Spiget)**](../providers/spiget) and [**CurseForge**](../providers/curseforge): plugins for Bukkit-based
+  servers. CurseForge requires an API key.
+- [**GitHub Releases**](../providers/github) and [**Direct URLs**](../providers/url): downloaded as they are.
+- [**Pumpkin Market**](../providers/pumpkin): WebAssembly plugins for Pumpkin.
+
+## Updates
+
+[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates plugins, and
+[`DOWNLOADS_UPDATE_STRATEGY`](../providers#update-strategies) decides whether they are updated on startup. Updated
+plugins are loaded on the next restart.

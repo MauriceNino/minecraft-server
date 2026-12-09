@@ -24,17 +24,16 @@ default. An imported [`WORLD`](../environment) gets them too. Removing a line de
 
 ## Providers
 
-Datapacks come from these providers, with the same parameters and version aliases as plugins:
+Datapacks come from these providers, with the same [format and version aliases](../providers) as plugins:
 
-- [**Modrinth**](../plugins/modrinth): the datapack builds for your Minecraft version. For projects that are also a
+- [**Modrinth**](../providers/modrinth): the datapack builds for your Minecraft version. For projects that are also a
   plugin or mod, like Veinminer, you get the datapack.
-- [**CurseForge**](../plugins/curseforge): the files for your Minecraft version. Requires an API key.
-- [**GitHub Releases**](../plugins/github): the release's `.zip` asset. Use `[regex=...]` if there are several.
-- [**Direct URLs**](../plugins/url): downloaded as they are.
+- [**CurseForge**](../providers/curseforge): the files for your Minecraft version. Requires an API key.
+- [**GitHub Releases**](../providers/github): the release's `.zip` asset. Use `[regex=...]` if there are several.
+- [**Direct URLs**](../providers/url): downloaded as they are.
 
 ## Updates
 
-Datapacks follow the same rules as plugins: [`PLUGINS_UPDATE_STRATEGY`](../plugins#update-strategies) and
-[`PLUGINS_CHECK_CACHE`](../plugins#development-check-cache-plugins_check_cache) apply to them, and
-[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates them. Updated datapacks are loaded on the next
-restart.
+[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates datapacks, and
+[`DOWNLOADS_UPDATE_STRATEGY`](../providers#update-strategies) decides whether they are updated on startup. Updated
+datapacks are loaded on the next restart.

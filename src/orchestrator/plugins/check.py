@@ -47,7 +47,7 @@ async def _resolve_mc_version(config: Config, client: httpx.AsyncClient) -> str 
     console.print(
         f"Platform: [platform]{config.platform.value}[/platform] "
         f"/ Version: [version.new]{resolved.version}[/version.new] "
-        f"/ Strategy: [info]{config.plugins_update_strategy}[/info]"
+        f"/ Strategy: [info]{config.downloads_update_strategy}[/info]"
     )
     return resolved.version
 
@@ -128,19 +128,19 @@ def _print_update_groups(groups: UpdateGroups, strategy: PluginUpdateStrategy) -
     if strategy == PluginUpdateStrategy.MANUAL and (groups.updates or groups.new):
         console.print()
         console.print("Update all:  [info]mc-orchestrator update[/info]")
-        console.print("Update one:  [info]mc-orchestrator update -p <key shown above>[/info]")
+        console.print("Update one:  [info]mc-orchestrator update --only <key shown above>[/info]")
 
     if groups.errors:
         console.print(f"\n[red]Encountered {len(groups.errors)} error(s) during check.[/red]")
 
 
 async def check_plugin_updates(config: Config) -> None:
-    """Print the plugins, mods and datapacks grouped by available updates, with the lock key `update -p` takes."""
+    """Print the plugins, mods and datapacks grouped by available updates, with the lock key `update --only` takes."""
     kinds = [kind for kind in config.artifact_kinds if config.specs(kind)]
-    log_phase(f"Checking for {' & '.join(kind.capitalize() for kind in kinds) or 'Plugin'} Updates")
+    log_phase("Checking for Updates")
 
     if not kinds:
-        plurals = " or ".join(kind.plural for kind in config.artifact_kinds) or "plugins"
+        plurals = " or ".join(kind.plural for kind in config.artifact_kinds) or "downloads"
         console.print(f"[yellow]No {plurals} configured.[/yellow]")
         return
 
@@ -158,4 +158,4 @@ async def check_plugin_updates(config: Config) -> None:
                 config.specs(kind), config.platform, mc_version, lockfile, client, kind
             )
             latest_versions = await _resolve_latest_versions(resolutions, config.platform, mc_version, client)
-            _print_update_groups(classify_updates(resolutions, latest_versions), config.plugins_update_strategy)
+            _print_update_groups(classify_updates(resolutions, latest_versions), config.downloads_update_strategy)
