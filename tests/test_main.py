@@ -24,7 +24,17 @@ MODRINTH = "https://api.modrinth.com/v2/project"
 @pytest.fixture(autouse=True)
 def _env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(http, "BACKOFF_BASE_SECONDS", 0.0)
-    names = ("TYPE", "PLUGINS", "APPLIED_TEMPLATES", "CONFIG_PATHS", "GITHUB_TOKEN", "CURSEFORGE_API_KEY", *SHORTCUTS)
+    names = (
+        "TYPE",
+        "PLUGINS",
+        "MODS",
+        "DATAPACKS",
+        "APPLIED_TEMPLATES",
+        "CONFIG_PATHS",
+        "GITHUB_TOKEN",
+        "CURSEFORGE_API_KEY",
+        *SHORTCUTS,
+    )
     for name in names:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
@@ -207,7 +217,7 @@ class TestUpdate:
         result = _invoke("update", "-p", "modrinth:missing")
 
         assert result.exit_code == 1
-        assert "Plugin 'modrinth:missing' not found in configuration" in result.plain
+        assert "'modrinth:missing' not found in PLUGINS or DATAPACKS" in result.plain
 
     def test_failure_exits_non_zero(self, httpx_mock: HTTPXMock, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("PLUGINS", "modrinth:alpha")
@@ -219,13 +229,22 @@ class TestUpdate:
         assert result.exit_code == 1
         assert "1 plugin(s) could not be updated" in result.plain
 
-    def test_platform_without_plugins(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_unknown_mod(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("TYPE", "FABRIC")
+        monkeypatch.setenv("MODS", "modrinth:lithium")
+
+        result = _invoke("update", "-p", "modrinth:missing")
+
+        assert result.exit_code == 1
+        assert "'modrinth:missing' not found in MODS or DATAPACKS" in result.plain
+
+    def test_nothing_configured(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("TYPE", "VANILLA")
 
         result = _invoke("update")
 
         assert result.exit_code == 0
-        assert "VANILLA does not support plugins" in result.plain
+        assert "No datapacks configured" in result.plain
 
 
 class TestCheckUpdates:
@@ -270,7 +289,7 @@ class TestCheckUpdates:
         result = _invoke("check-updates")
 
         assert result.exit_code == 0
-        assert "No plugins configured" in result.plain
+        assert "No plugins or datapacks configured" in result.plain
 
     def test_reports_unresolvable_plugins(self, httpx_mock: HTTPXMock, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("PLUGINS", "modrinth:alpha")

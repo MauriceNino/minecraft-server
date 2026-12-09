@@ -11,13 +11,18 @@ from pathlib import Path
 from orchestrator.constants import (
     BUNGEE_PLATFORMS,
     BUNGEE_RCON_URL,
+    DATAPACK_PLATFORMS,
     DEFAULT_DATA_DIR,
     DEFAULT_MSMP_PORT,
+    MOD_PLATFORMS,
+    PLUGIN_PLATFORMS,
+    PROVIDERS_BY_KIND,
     PROXY_PLATFORMS,
     RUNTIME_SUBDIR,
     SERVER_PLATFORMS,
     TEMPLATES_SUBDIR,
     VELOCIRCON_URL,
+    ArtifactKind,
     PlatformType,
     PluginProviderType,
     PluginUpdateStrategy,
@@ -26,6 +31,7 @@ from orchestrator.http import ApiTokens
 from orchestrator.plugins.base import PluginSpec
 from orchestrator.server_properties import collect_server_properties, supports_server_properties
 from orchestrator.sigils import DirSigil, parse_dir_sigil
+from orchestrator.world import level_name
 
 # Aikar's flags (https://docs.papermc.io/paper/aikars-flags)
 _DEFAULT_SERVER_JVM_FLAGS = [
@@ -84,8 +90,11 @@ class Config:
     plugins_dir: Path
     # Pumpkin's WebAssembly plugins, from the Pumpkin Market. The same as plugins_dir on other platforms.
     wasm_plugins_dir: Path
+    mods_dir: Path
 
     plugin_specs: list[PluginSpec]
+    mod_specs: list[PluginSpec]
+    datapack_specs: list[PluginSpec]
     # (sigil, path relative to the runtime dir, raw content)
     config_overrides: list[tuple[DirSigil, str, str]]
     applied_templates: list[str]
@@ -112,6 +121,41 @@ class Config:
     plugins_update_strategy: PluginUpdateStrategy
     plugins_check_cache_seconds: int
     api_tokens: ApiTokens
+
+    @property
+    def artifact_kinds(self) -> list[ArtifactKind]:
+        """The lists the platform installs: plugins or mods, and datapacks if it has a world."""
+        kinds: list[ArtifactKind] = []
+        if self.platform in MOD_PLATFORMS:
+            kinds.append(ArtifactKind.MOD)
+        elif self.platform in PLUGIN_PLATFORMS:
+            kinds.append(ArtifactKind.PLUGIN)
+        if self.platform in DATAPACK_PLATFORMS:
+            kinds.append(ArtifactKind.DATAPACK)
+        return kinds
+
+    def specs(self, kind: ArtifactKind) -> list[PluginSpec]:
+        match kind:
+            case ArtifactKind.PLUGIN:
+                return self.plugin_specs
+            case ArtifactKind.MOD:
+                return self.mod_specs
+            case ArtifactKind.DATAPACK:
+                return self.datapack_specs
+
+    def artifact_dir(self, kind: ArtifactKind) -> Path:
+        """Where the list is installed.
+
+        Datapacks go into the world, named by `level-name` in server.properties, so call this once templates and
+        configs are applied.
+        """
+        match kind:
+            case ArtifactKind.PLUGIN:
+                return self.plugins_dir
+            case ArtifactKind.MOD:
+                return self.mods_dir
+            case ArtifactKind.DATAPACK:
+                return self.runtime_dir / level_name(self.runtime_dir) / "datapacks"
 
 
 _MSMP_SECRET_CHARS = string.ascii_letters + string.digits
@@ -235,7 +279,7 @@ def _parse_params(raw_params: str | None) -> dict[str, str]:
     return result
 
 
-def _parse_plugin_spec(raw: str) -> PluginSpec:
+def _parse_plugin_spec(raw: str, kind: ArtifactKind = ArtifactKind.PLUGIN) -> PluginSpec:
     raw = raw.strip()
     if not raw:
         msg = "Empty plugin spec"
@@ -251,6 +295,9 @@ def _parse_plugin_spec(raw: str) -> PluginSpec:
     except ValueError:
         valid = ", ".join(p.value for p in PluginProviderType)
         raise ValueError(f"Unknown plugin provider in {raw!r}. Valid providers: {valid}") from None
+    if provider not in PROVIDERS_BY_KIND[kind]:
+        valid = ", ".join(p.value for p in PluginProviderType if p in PROVIDERS_BY_KIND[kind])
+        raise ValueError(f"{provider} has no {kind.plural}, in {raw!r}. Valid providers: {valid}")
 
     raw_version = match.group("version") or "latest"
     return PluginSpec(
@@ -259,12 +306,13 @@ def _parse_plugin_spec(raw: str) -> PluginSpec:
         version=_normalize_version_spec(raw_version),
         force=match.group("force") is not None,
         params=_parse_params(match.group("params")),
+        kind=kind,
     )
 
 
-def _parse_plugin_lines(raw: str) -> list[PluginSpec]:
-    """Parse multiple plugin spec lines, skipping blanks and comments."""
-    return [_parse_plugin_spec(line) for line in _parse_multiline(raw) if not line.startswith("#")]
+def _parse_plugin_lines(raw: str, kind: ArtifactKind = ArtifactKind.PLUGIN) -> list[PluginSpec]:
+    """Parse multiple plugin (or mod) spec lines, skipping blanks and comments."""
+    return [_parse_plugin_spec(line, kind) for line in _parse_multiline(raw) if not line.startswith("#")]
 
 
 def load_config(environ: dict[str, str] | None = None) -> Config:
@@ -298,6 +346,14 @@ def load_config(environ: dict[str, str] | None = None) -> Config:
         plugin_specs = _parse_plugin_lines(env.get("PLUGINS", ""))
     except ValueError as e:
         raise SystemExit(f"Invalid PLUGINS entry: {e}") from None
+    try:
+        mod_specs = _parse_plugin_lines(env.get("MODS", ""), ArtifactKind.MOD)
+    except ValueError as e:
+        raise SystemExit(f"Invalid MODS entry: {e}") from None
+    try:
+        datapack_specs = _parse_plugin_lines(env.get("DATAPACKS", ""), ArtifactKind.DATAPACK)
+    except ValueError as e:
+        raise SystemExit(f"Invalid DATAPACKS entry: {e}") from None
     applied_templates = _parse_multiline(env.get("APPLIED_TEMPLATES", ""))
     config_overrides = _collect_config_overrides(env)
     try:
@@ -367,7 +423,10 @@ def load_config(environ: dict[str, str] | None = None) -> Config:
         runtime_dir=runtime_dir,
         plugins_dir=plugins_dir,
         wasm_plugins_dir=runtime_dir / "plugins",
+        mods_dir=runtime_dir / "mods",
         plugin_specs=plugin_specs,
+        mod_specs=mod_specs,
+        datapack_specs=datapack_specs,
         config_overrides=config_overrides,
         applied_templates=applied_templates,
         server_properties=server_properties,

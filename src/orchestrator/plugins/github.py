@@ -5,7 +5,7 @@ from typing import TypedDict, cast
 
 import httpx
 
-from orchestrator.constants import MODRINTH_PLATFORM_TAGS, PlatformType
+from orchestrator.constants import MODRINTH_PLATFORM_TAGS, ArtifactKind, PlatformType
 from orchestrator.plugins.base import AbstractPluginProvider, PluginSpec, ResolvedPlugin
 
 API_BASE = "https://api.github.com"
@@ -61,22 +61,24 @@ class GithubProvider(AbstractPluginProvider):
                 f"Multiple assets match regex {regex!r} for {spec.identifier}: {', '.join(a['name'] for a in matches)}"
             )
 
-        jars = [a for a in assets if a["name"].lower().endswith(".jar")]
-        if not jars:
-            raise RuntimeError(f"No JAR assets found for {spec.identifier}")
-        if len(jars) == 1:
-            return jars[0]
+        # Plugins and mods are JARs, datapacks zip files
+        extension, label = (".zip", "zip") if spec.kind == ArtifactKind.DATAPACK else (".jar", "JAR")
+        files = [a for a in assets if a["name"].lower().endswith(extension)]
+        if not files:
+            raise RuntimeError(f"No {label} assets found for {spec.identifier}")
+        if len(files) == 1:
+            return files[0]
 
-        # Several JARs: try to pick the one named after the platform (e.g. "-paper", "-velocity")
-        loaders = MODRINTH_PLATFORM_TAGS.get(platform_type, [])
-        matches = [jar for jar in jars if any(loader in jar["name"].lower() for loader in loaders)]
+        # Several files: try to pick the one named after the platform (e.g. "-paper", "-velocity")
+        loaders = ["datapack"] if spec.kind == ArtifactKind.DATAPACK else MODRINTH_PLATFORM_TAGS.get(platform_type, [])
+        matches = [file for file in files if any(loader in file["name"].lower() for loader in loaders)]
         if len(matches) == 1:
             return matches[0]
 
-        jar_list = "\n".join(f"- {j['name']}" for j in jars)
+        file_list = "\n".join(f"- {f['name']}" for f in files)
         raise RuntimeError(
-            f"Ambiguous JAR selection for {spec.identifier} (found {len(jars)} JARs). "
-            f"Use \\[regex=...] to pick one. The regex needs to match exactly one of:\n{jar_list}"
+            f"Ambiguous {label} selection for {spec.identifier} (found {len(files)} {label}s). "
+            f"Use \\[regex=...] to pick one. The regex needs to match exactly one of:\n{file_list}"
         )
 
     async def resolve(

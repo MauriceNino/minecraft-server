@@ -19,8 +19,10 @@ On every start, the container downloads the server JAR, installs and updates you
 
 ## Features
 
-- **Platforms**: Paper, Purpur, Folia, Spigot, Bukkit, Vanilla, Pumpkin (experimental), Velocity, Waterfall and BungeeCord, or any server JAR with `TYPE=CUSTOM`.
+- **Platforms**: Paper, Purpur, Folia, Spigot, Bukkit, Vanilla, Fabric, NeoForge, Pumpkin (experimental), Velocity, Waterfall and BungeeCord, or any server JAR with `TYPE=CUSTOM`.
 - **Plugins**: from Modrinth, Hangar, Spiget, CurseForge, GitHub releases or direct URLs, with compatibility checks against your server version and a lockfile to track what's installed.
+- **Datapacks**: installed into the world on every server, from Modrinth, CurseForge, GitHub releases or direct URLs.
+- **Mods**: for Fabric and NeoForge, from Modrinth, CurseForge, GitHub releases or direct URLs, with the same checks and lockfile, and client-only mods left out.
 - **Config merging**: deep-merge `YAML`, `JSON`, `TOML`, `HOCON` and `.properties` files from templates or environment variables, controlled with `!replace:`, `!force:` and `!delete:` sigils.
 - **RCON**: enabled automatically, use `docker exec -it <container> mc-rcon` to get a console.
 - **Management protocol**: the Minecraft Server Management Protocol (1.21.9+) is enabled automatically too, use `docker exec -it <container> mc-msmp` to manage players, bans and settings.

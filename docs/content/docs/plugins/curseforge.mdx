@@ -54,10 +54,11 @@ CurseForge supports standard version aliases, but **specific versions must be nu
 ## The Force Flag (`!`)
 
 The CurseForge provider assumes compatibility only with Bukkit-based servers (**PAPER**, **PURPUR**, **FOLIA**,
-**SPIGOT**, **BUKKIT** and **CUSTOM**). If you use it with a different server type (like Velocity), the orchestrator
-will raise an error. Files are also checked against your exact Minecraft version.
+**SPIGOT**, **BUKKIT** and **CUSTOM**) and the mod loaders **FABRIC** and **NEOFORGE**. If you use it with a different
+server type (like Velocity), the orchestrator will raise an error. Files are also checked against your exact Minecraft
+version, and for [mods](../../mods) against your loader.
 
-Use the `!` flag to bypass the platform and Minecraft version checks:
+Use the `!` flag to bypass the platform, loader and Minecraft version checks:
 
 ```yaml
 PLUGINS: |

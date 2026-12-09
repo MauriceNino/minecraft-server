@@ -48,7 +48,7 @@ class UrlProvider(AbstractPluginProvider):
             raise RuntimeError(f"Could not determine filename for URL: {url}")
 
         return ResolvedPlugin(
-            display_name=filename.removesuffix(".jar"),
+            display_name=filename.removesuffix(".jar").removesuffix(".zip"),
             # Without Last-Modified or ETag there is no way to detect updates
             version=remote.version or "url",
             download_url=url,

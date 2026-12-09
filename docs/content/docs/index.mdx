@@ -17,10 +17,14 @@ mounts and complex deployment pipelines.
 
 `MauriceNino/minecraft-server` handles:
 
-- **[Server software](platforms)**: Paper, Purpur, Folia, Velocity, Waterfall, BungeeCord, Vanilla, Spigot, Bukkit and
-  Pumpkin (experimental), or any server JAR with `TYPE=CUSTOM`.
+- **[Server software](platforms)**: Paper, Purpur, Folia, Velocity, Waterfall, BungeeCord, Vanilla, Spigot, Bukkit,
+  Fabric, NeoForge and Pumpkin (experimental), or any server JAR with `TYPE=CUSTOM`.
 - **[Plugins](plugins)**: from Modrinth, Hangar, SpigotMC (Spiget), CurseForge, GitHub and direct URLs, checked against
   your server version.
+- **[Datapacks](datapacks)**: installed into the world on every server, from Modrinth, CurseForge, GitHub and direct
+  URLs.
+- **[Mods](mods)**: for Fabric and NeoForge, from Modrinth, CurseForge, GitHub and direct URLs, without client-only
+  mods.
 - **[Templates](templates) & [config merging](merging)**: template directories are merged into the server directory,
   controlled with `!force:`, `!replace:` and `!delete:`.
 - **[Server settings](environment)**: shortcuts for common `server.properties` settings, the server icon and a world to

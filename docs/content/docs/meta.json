@@ -7,6 +7,8 @@
     "---Providers---",
     "platforms",
     "plugins",
+    "mods",
+    "datapacks",
     "---Server Configuration---",
     "templates",
     "config",

@@ -26,9 +26,7 @@ environment:
 The orchestrator automatically fetches the latest builds from the
 [PaperMC API](https://fill.papermc.io/v3/projects/paper).
 
-## RCON Support
+## Plugins & Datapacks
 
-The orchestrator automatically injects the necessary RCON settings (port and password) into your `server.properties`
-file at startup.
-
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+Paper loads Bukkit, Spigot and Paper plugins, listed in [`PLUGINS`](../../plugins). Datapacks from
+[`DATAPACKS`](../../datapacks) are installed into the world.

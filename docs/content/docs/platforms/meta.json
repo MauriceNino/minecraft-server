@@ -8,6 +8,8 @@
     "spigot",
     "bukkit",
     "pumpkin",
+    "fabric",
+    "neoforge",
     "custom",
     "---Proxies---",
     "velocity",

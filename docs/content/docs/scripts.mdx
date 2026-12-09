@@ -98,11 +98,11 @@ $ docker exec CONTAINER_NAME mc-orchestrator reapply
 
 ### `mc-orchestrator check-updates`
 
-Checks every configured plugin against its provider and groups the results: available updates, pinned plugins with a
-newer version, new plugins that aren't installed yet, errors, and plugins that are up to date. The header shows the
-update strategy, and each group says what happens next. Under each plugin, a dimmed line shows its lockfile key, which
-is the value `update --plugin` takes. With `PLUGINS_UPDATE_STRATEGY=manual`, it also prints the `update` commands to
-run.
+Checks every configured plugin (or mod, on [Fabric and NeoForge](../mods#updates)) and [datapack](../datapacks) against
+its provider and groups the results: available updates, pinned plugins with a newer version, new plugins that aren't
+installed yet, errors, and plugins that are up to date. The header shows the update strategy, and each group says what
+happens next. Under each plugin, a dimmed line shows its lockfile key, which is the value `update --plugin` takes. With
+`PLUGINS_UPDATE_STRATEGY=manual`, it also prints the `update` commands to run.
 
 **Usage:**
 
@@ -112,9 +112,10 @@ $ docker exec CONTAINER_NAME mc-orchestrator check-updates
 
 ### `mc-orchestrator update`
 
-Updates all plugins configured in `PLUGINS`, regardless of `PLUGINS_UPDATE_STRATEGY` and `PLUGINS_CHECK_CACHE`. The new
-JARs are loaded on the next server restart. Use `--plugin` (or `-p`) to update a single plugin by its lockfile key. The
-command exits with code 1 if any plugin could not be updated.
+Updates all plugins configured in `PLUGINS` (or mods in `MODS`) and datapacks in `DATAPACKS`, regardless of
+`PLUGINS_UPDATE_STRATEGY` and `PLUGINS_CHECK_CACHE`. The new JARs are loaded on the next server restart. Use `--plugin`
+(or `-p`) to update a single plugin by its lockfile key. The command exits with code 1 if any plugin could not be
+updated.
 
 **Usage:**
 

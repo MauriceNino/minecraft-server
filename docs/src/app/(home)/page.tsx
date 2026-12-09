@@ -16,13 +16,13 @@ const features = [
     icon: Server,
     title: 'Multi-Platform',
     description:
-      'Paper, Purpur, Folia, Vanilla, Spigot, Bukkit, Pumpkin, Velocity, Waterfall and BungeeCord, or any server JAR — all from one image.',
+      'Paper, Purpur, Folia, Vanilla, Spigot, Bukkit, Fabric, NeoForge, Pumpkin, Velocity, Waterfall and BungeeCord, or any server JAR — all from one image.',
   },
   {
     icon: Plug,
-    title: 'Plugin Resolution',
+    title: 'Plugins, Mods & Datapacks',
     description:
-      'Modrinth, Hangar, Spiget, GitHub releases, CurseForge and direct URLs with lockfile-based caching.',
+      'Plugins, Fabric or NeoForge mods and datapacks from Modrinth, Hangar, Spiget, GitHub releases, CurseForge and direct URLs with lockfile-based caching.',
   },
   {
     icon: GitMerge,
@@ -54,6 +54,8 @@ const platforms = [
   { name: 'Vanilla', color: '#EF4444' },
   { name: 'Spigot', color: '#F97316' },
   { name: 'Bukkit', color: '#FB923C' },
+  { name: 'Fabric', color: '#DBD0B4' },
+  { name: 'NeoForge', color: '#D7742F' },
   { name: 'Pumpkin', color: '#F59E0B' },
   { name: 'Custom JAR', color: '#71717A' },
   { name: 'Velocity', color: '#1B9CEA' },

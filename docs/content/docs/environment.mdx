@@ -8,9 +8,9 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
 ## Server Software
 
 - **`TYPE`**
-  - **Description:** The platform software to run: `PAPER`, `PURPUR`, `FOLIA`, `VANILLA`, `SPIGOT`, `BUKKIT`, `PUMPKIN`,
-    `CUSTOM`, `VELOCITY`, `WATERFALL` or `BUNGEECORD`. This determines which variables (like `VERSION` or `MEMORY`) are
-    available and how they behave. See [Server Platforms](../platforms) for details.
+  - **Description:** The platform software to run: `PAPER`, `PURPUR`, `FOLIA`, `VANILLA`, `SPIGOT`, `BUKKIT`, `FABRIC`,
+    `NEOFORGE`, `PUMPKIN`, `CUSTOM`, `VELOCITY`, `WATERFALL` or `BUNGEECORD`. This determines which variables (like
+    `VERSION` or `MEMORY`) are available and how they behave. See [Server Platforms](../platforms) for details.
   - **Default:** `PAPER`
 
 - **`VERSION`**
@@ -21,8 +21,8 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
 
 - **`BUILD`**
   - **Description:** The build of the chosen version, for platforms that have builds (Paper, Folia, Purpur, Velocity,
-    Waterfall, BungeeCord). `latest` picks the newest stable build, `experimental` also allows beta and alpha builds on
-    the PaperMC platforms.
+    Waterfall, BungeeCord), or the loader version on Fabric and NeoForge. `latest` picks the newest stable build,
+    `experimental` also allows beta and alpha builds on the PaperMC platforms.
   - **Default:** `latest`
 
 - **`CUSTOM_JAR`**
@@ -40,12 +40,14 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
 These have their own pages:
 
 - **`PLUGINS`**: The plugins to install, one per line. See [Plugin Providers](../plugins).
+- **`MODS`**: The mods to install on Fabric and NeoForge, one per line. See [Mods](../mods).
+- **`DATAPACKS`**: The datapacks to install into the world, one per line. See [Datapacks](../datapacks).
 - **`APPLIED_TEMPLATES`**: The template folders to apply, one per line. See [Templates](../templates).
 - **`CONFIG_PATHS`** and **`CONFIG_<key>`**: Config files written from environment variables. See
   [Configuration Injection](../config).
 
 - **`PLUGINS_UPDATE_STRATEGY`**
-  - **Description:** Controls how the orchestrator handles plugin updates on startup.
+  - **Description:** Controls how the orchestrator handles plugin (and mod and datapack) updates on startup.
   - **Options:**
     - `manual`: Installs newly added plugins and removes orphans, but never updates installed plugins.
     - `auto`: (Default) Downloads updates and removes orphans; continues on download failure.
@@ -53,10 +55,11 @@ These have their own pages:
   - **Default:** `auto`
 
 - **`PLUGINS_CHECK_CACHE`**
-  - **Description:** Defines how long plugin update-checks are considered fresh. When set, the orchestrator will skip
-    re-checking (and re-downloading) **already-installed plugins** if the last full check happened within this window.
-    New plugins are always downloaded and obsolete plugins are always removed, regardless of this setting. This is
-    useful during development to avoid hammering provider APIs when restarting the server frequently.
+  - **Description:** Defines how long plugin (and mod and datapack) update-checks are considered fresh. When set, the
+    orchestrator will skip re-checking (and re-downloading) **already-installed plugins** if the last full check
+    happened within this window. New plugins are always downloaded and obsolete plugins are always removed, regardless
+    of this setting. This is useful during development to avoid hammering provider APIs when restarting the server
+    frequently.
   - **Format:** A number followed by a unit — `s` (seconds), `m` (minutes), `h` (hours), or `d` (days). Examples: `30s`,
     `5m`, `2h`.
   - **Default:** `5m`

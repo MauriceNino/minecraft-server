@@ -24,9 +24,8 @@ environment:
 
 The orchestrator automatically fetches the latest builds from the [Purpur API](https://api.purpurmc.org/v2/purpur).
 
-## RCON Support
+## Plugins & Datapacks
 
-The orchestrator automatically injects the necessary RCON settings (port and password) into your `server.properties`
-file at startup.
-
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+Purpur loads Purpur plugins as well as Paper, Spigot and Bukkit plugins, listed in [`PLUGINS`](../../plugins). For
+Modrinth plugins with several builds, the Purpur build is preferred. Datapacks from [`DATAPACKS`](../../datapacks) are
+installed into the world.

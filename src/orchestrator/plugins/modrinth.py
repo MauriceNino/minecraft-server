@@ -5,10 +5,21 @@ from typing import TypedDict, cast
 
 import httpx
 
-from orchestrator.constants import MODRINTH_PLATFORM_TAGS, PROXY_PLATFORMS, PlatformType
+from orchestrator.constants import (
+    MODRINTH_LOADERS_BY_KIND,
+    MODRINTH_PLATFORM_TAGS,
+    PROXY_PLATFORMS,
+    ArtifactKind,
+    PlatformType,
+)
 from orchestrator.plugins.base import AbstractPluginProvider, PluginDependency, PluginSpec, ResolvedPlugin
 
 API_BASE = "https://api.modrinth.com/v2"
+
+
+def _project_kinds(loaders: list[str]) -> list[ArtifactKind]:
+    """Whether a project has plugin, mod or datapack builds, or several of them."""
+    return [kind for kind, kind_loaders in MODRINTH_LOADERS_BY_KIND.items() if not kind_loaders.isdisjoint(loaders)]
 
 
 class ModrinthProvider(AbstractPluginProvider):
@@ -71,11 +82,26 @@ class ModrinthProvider(AbstractPluginProvider):
         client: httpx.AsyncClient,
     ) -> ResolvedPlugin:
         custom_platform = spec.param("platform")
-        platforms = [custom_platform.lower()] if custom_platform else MODRINTH_PLATFORM_TAGS.get(platform_type, [])
+        if custom_platform:
+            platforms = [custom_platform.lower()]
+        elif spec.kind == ArtifactKind.DATAPACK:
+            # Datapacks are the same on every platform
+            platforms = ["datapack"]
+        else:
+            platforms = MODRINTH_PLATFORM_TAGS.get(platform_type, [])
 
         project = await self._get_project(spec, client)
         if not spec.force and not any(p in project["loaders"] for p in platforms):
+            kinds = _project_kinds(project["loaders"])
+            if kinds and spec.kind not in kinds:
+                raise self._wrong_kind(spec, kinds)
             raise self._platform_not_supported(spec, platforms)
+        # Client-only mods like minimaps or shaders crash the server or do nothing on it
+        if not spec.force and spec.kind == ArtifactKind.MOD and project.get("server_side") == "unsupported":
+            raise RuntimeError(
+                f"Mod {spec.identifier} only runs on the client, not on servers - use "
+                f"[info]modrinth:{spec.identifier}@{spec.version}![/info] to install it anyway"
+            )
 
         check_mc_version = self._checks_mc_version(spec, mc_version) and platform_type not in PROXY_PLATFORMS
 

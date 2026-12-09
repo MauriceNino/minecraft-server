@@ -6,19 +6,25 @@ from pathlib import Path
 
 import httpx
 
-from orchestrator.constants import UNKNOWN_MC_VERSION, PlatformType, PluginProviderType
+from orchestrator.constants import UNKNOWN_MC_VERSION, ArtifactKind, PlatformType, PluginProviderType
 from orchestrator.http import download_file, safe_filename
 
 
 @dataclass(frozen=True, slots=True)
 class PluginSpec:
-    """A single line of the PLUGINS variable, e.g. `github:owner/repo[regex=...]@1.2.3!`."""
+    """A single line of the PLUGINS or MODS variable, e.g. `github:owner/repo[regex=...]@1.2.3!`."""
 
     provider: PluginProviderType
     identifier: str  # project slug / ID / URL
     version: str  # "latest", "experimental" or a provider-specific version
     force: bool  # trailing `!`: skip compatibility checks
     params: dict[str, str] = field(default_factory=dict)
+    kind: ArtifactKind = ArtifactKind.PLUGIN  # the variable it was listed in
+
+    @property
+    def label(self) -> str:
+        """E.g. `Plugin luckperms` or `Mod lithium`, for messages."""
+        return f"{self.kind.capitalize()} {self.identifier}"
 
     def param(self, key: str, default: str | None = None) -> str | None:
         return self.params.get(key, default)
@@ -79,19 +85,28 @@ class AbstractPluginProvider(ABC):
         return quoted[0] if quoted else "''"
 
     def _platform_not_supported(self, spec: PluginSpec, platform_types: list[str]) -> RuntimeError:
-        return RuntimeError(
-            f"Plugin {spec.identifier} does not support platform {self._join_platforms(platform_types)}."
-        )
+        return RuntimeError(f"{spec.label} does not support platform {self._join_platforms(platform_types)}.")
 
     def _version_not_supported(self, spec: PluginSpec, mc_version: str) -> RuntimeError:
         return RuntimeError(
-            f"Plugin {spec.identifier}, version '{spec.version}' does not support "
+            f"{spec.label}, version '{spec.version}' does not support "
             f"platform version '{mc_version}' - use [info]@{spec.version}![/info] to force"
         )
 
     def _version_could_not_be_found(self, spec: PluginSpec) -> RuntimeError:
+        return RuntimeError(f"{spec.label} does not have a version '{spec.version}'. Try using a different version.")
+
+    @staticmethod
+    def _wrong_kind(spec: PluginSpec, actual: list[ArtifactKind]) -> RuntimeError:
+        """For an entry in the wrong list, e.g. a mod listed in PLUGINS. *actual* is what the project offers."""
+        requirements = {
+            ArtifactKind.PLUGIN: " and need a plugin platform like [info]TYPE=PAPER[/info]",
+            ArtifactKind.MOD: " and need a mod loader like [info]TYPE=FABRIC[/info] or [info]TYPE=NEOFORGE[/info]",
+            ArtifactKind.DATAPACK: "",
+        }
+        hints = "; ".join(f"{k.plural} go in [info]{k.variable}[/info]{requirements[k]}" for k in actual)
         return RuntimeError(
-            f"Plugin {spec.identifier} does not have a version '{spec.version}'. Try using a different version."
+            f"{spec.identifier} is a {' and a '.join(actual)}, not a {spec.kind}. {hints[0].upper()}{hints[1:]}."
         )
 
     def _version_could_not_be_found_for_platform(self, spec: PluginSpec, platform_types: list[str]) -> RuntimeError:
@@ -103,6 +118,6 @@ class AbstractPluginProvider(ABC):
                 "and see if that has a different outcome."
             )
         return RuntimeError(
-            f"Plugin {spec.identifier} does not have a version '{spec.version}' compatible "
+            f"{spec.label} does not have a version '{spec.version}' compatible "
             f"with platform {self._join_platforms(platform_types)}.{hint} Otherwise, try using a different version."
         )

@@ -1,0 +1,37 @@
+---
+title: NeoForge
+description: Mod loader for large mods and modpacks, the successor of Forge
+---
+
+**NeoForge** is a mod loader for large content mods and modpacks, continued from Minecraft Forge.
+
+## Configuration
+
+Set `TYPE=NEOFORGE` to use this platform.
+
+```yaml
+environment:
+  TYPE: NEOFORGE
+  MEMORY: 4G
+  MODS: |
+    modrinth:ferrite-core
+```
+
+- **`VERSION`**: The Minecraft version (e.g., `1.21.1`), or `latest` (default) for the newest version with a stable
+  NeoForge release. NeoForge supports Minecraft 1.20.2 and newer.
+- **`BUILD`**: The NeoForge version (e.g., `21.1.77` for Minecraft 1.21.1), `latest` (default) for the newest stable
+  release for your `VERSION`, or `experimental` to also allow beta versions. A specific NeoForge version also sets the
+  Minecraft version, so `VERSION` can stay `latest`.
+- **`MEMORY`**: Defines the heap size (e.g., `2G`, `512M`). Default is `1G`, which is too little for most modded
+  servers.
+- **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
+  [JVM Options](../../environment#jvm-options).
+
+The orchestrator downloads the NeoForge installer from the [NeoForged Maven](https://maven.neoforged.net) and runs it,
+which takes a minute on the first start and after NeoForge updates. The `run.sh` and `user_jvm_args.txt` it creates are
+not used: set JVM options with `JVM_EXTRA_FLAGS`.
+
+## Mods & Datapacks
+
+NeoForge loads mods instead of plugins, listed in [`MODS`](../../mods). Datapacks from [`DATAPACKS`](../../datapacks)
+are installed into the world.

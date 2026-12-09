@@ -14,9 +14,9 @@ plugin.
   `@latest`.
 - **Default:** (Empty, no plugins downloaded)
 
-Plugins are installed into `plugins/`, on every platform except Vanilla. The `provider:identifier` part is the plugin's
-**lock key**, which identifies it in `server-lock.json` and in
-[`mc-orchestrator update --plugin`](../scripts#mc-orchestrator-update).
+Plugins are installed into `plugins/`, on every platform except Vanilla and the mod loaders Fabric and NeoForge, which
+load [mods](../mods) instead. The `provider:identifier` part is the plugin's **lock key**, which identifies it in
+`server-lock.json` and in [`mc-orchestrator update --plugin`](../scripts#mc-orchestrator-update).
 
 ```yaml
 environment:

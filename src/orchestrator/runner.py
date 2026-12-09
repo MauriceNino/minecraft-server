@@ -77,7 +77,11 @@ def build_java_command(
     if java_version is not None and java_version < 16:
         jvm_flags = [flag for flag in jvm_flags if flag != _VECTOR_MODULE_FLAG]
     args.extend(jvm_flags)
-    args.extend(["-jar", str(server_jar)])
+    if platform == PlatformType.NEOFORGE:
+        # The argument file the installer wrote, with the module path and main class
+        args.append(f"@{server_jar}")
+    else:
+        args.extend(["-jar", str(server_jar)])
 
     # Only backend servers support --nogui; proxies don't
     if platform in SERVER_PLATFORMS:

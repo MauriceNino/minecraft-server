@@ -4,8 +4,8 @@ description: Run any server JAR that isn't supported directly
 ---
 
 `TYPE=CUSTOM` runs a server JAR you provide, for example a fork that isn't supported directly or a build of your own. It
-is treated like a Bukkit-based server: RCON is configured in `server.properties`, the EULA is written, and `PLUGINS`
-installs plugins into `plugins/`.
+is treated like a Bukkit-based server: settings go into `server.properties`, the EULA is written, and `PLUGINS` installs
+plugins into `plugins/`.
 
 ## Configuration
 
@@ -32,20 +32,13 @@ environment:
 
 `BUILD` is not used with `TYPE=CUSTOM`.
 
-## Plugins
+## Plugins & Datapacks
 
-Modrinth plugins are matched against the `paper`, `spigot` and `bukkit` loaders, Hangar plugins against `PAPER`.
+Plugins from [`PLUGINS`](../../plugins) are treated as Bukkit plugins: Modrinth plugins are matched against the `paper`,
+`spigot` and `bukkit` loaders, Hangar plugins against `PAPER`. If your JAR isn't Bukkit-based, leave `PLUGINS` empty.
+Datapacks from [`DATAPACKS`](../../datapacks) are installed into the world.
 
-<Callout title="Note" type="warn">
-  If your JAR isn't Bukkit-based, leave `PLUGINS` empty.
-</Callout>
+## RCON and Management Protocol
 
-## RCON Support
-
-RCON is enabled in `server.properties`, like for the other servers.
-
-<Callout title="Note" type="warn">
-  If your JAR doesn't read `server.properties`, set `RCON_ENABLED=false`.
-</Callout>
-
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+Both are enabled in `server.properties`, like on the other servers. If your JAR doesn't read `server.properties`, set
+`RCON_ENABLED=false` and `MSMP_ENABLED=false`.

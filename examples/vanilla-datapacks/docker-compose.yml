@@ -1,0 +1,19 @@
+services:
+  vanilla:
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+    volumes:
+      - ./data:/data/runtime
+    ports:
+      - "25565:25565"
+    # Give the server time to save worlds on shutdown (Docker's default is 10s)
+    stop_grace_period: 2m
+    environment:
+      TYPE: VANILLA
+      VERSION: latest
+      MEMORY: 2G
+      ACCEPT_EULA: "true"
+      # Installed into world/datapacks, the server enables them when it loads the world
+      DATAPACKS: |
+        modrinth:veinminer

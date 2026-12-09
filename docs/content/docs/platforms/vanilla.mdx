@@ -3,8 +3,8 @@ title: Vanilla
 description: The official Minecraft server software
 ---
 
-**Vanilla** is the official server software released by Mojang. It is the most stable and "pure" experience, but it does
-not support plugins out of the box.
+**Vanilla** is the official server software released by Mojang. It is the most stable and "pure" experience, without
+plugins or mods.
 
 ## Configuration
 
@@ -21,12 +21,9 @@ environment:
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
   [JVM Options](../../environment#jvm-options).
 
-The orchestrator uses the official Mojang version manifest to resolve and download the server JAR. `PLUGINS` is ignored
-on Vanilla.
+The orchestrator uses the official Mojang version manifest to resolve and download the server JAR.
 
-## RCON Support
+## Datapacks
 
-The orchestrator automatically injects the necessary RCON settings (port and password) into your `server.properties`
-file at startup.
-
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+Vanilla loads no plugins or mods, but datapacks add recipes, loot, world generation and game mechanics to it. List them
+in [`DATAPACKS`](../../datapacks), and they are installed into the world.

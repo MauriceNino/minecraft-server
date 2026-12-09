@@ -12,10 +12,11 @@ import click
 from orchestrator import __version__
 from orchestrator.cli import Config, load_config
 from orchestrator.constants import (
-    PLUGIN_PLATFORMS,
+    MOD_PLATFORMS,
     PUMPKIN_CONFIG_FILENAME,
     SERVER_LOCK_FILENAME,
     SERVER_PLATFORMS,
+    ArtifactKind,
     PlatformType,
     PluginUpdateStrategy,
 )
@@ -95,6 +96,46 @@ def _run_async(coro: Coroutine[Any, Any, None], error_context: str) -> None:
         sys.exit(1)
 
 
+def _warn_ignored_artifacts(config: Config) -> None:
+    """Warn about lists the platform doesn't load, e.g. PLUGINS on a mod loader."""
+    hints = {
+        ArtifactKind.PLUGIN: "List mods in [info]MODS[/info] instead."
+        if config.platform in MOD_PLATFORMS
+        else "Plugins need a plugin platform like [info]TYPE=PAPER[/info].",
+        ArtifactKind.MOD: "Mods need a mod loader like [info]TYPE=FABRIC[/info] or [info]TYPE=NEOFORGE[/info].",
+        ArtifactKind.DATAPACK: "Datapacks need a server with a world.",
+    }
+    for kind in ArtifactKind:
+        if config.specs(kind) and kind not in config.artifact_kinds:
+            console.print(
+                f"  [warning]⚠[/warning] {config.platform.value} does not load {kind.plural}, "
+                f"so {kind.variable} is ignored. {hints[kind]}"
+            )
+
+
+async def _install_artifacts(
+    config: Config, lockfile: ServerLockfile, kind: ArtifactKind, mc_version: str, offline: bool
+) -> None:
+    """Install the plugins, mods or datapacks, and remove those no longer listed."""
+    specs = config.specs(kind)
+    if not specs and not lockfile.entries(kind):
+        return
+    log_phase(kind.plural.capitalize())
+    await download_plugins(
+        plugin_specs=specs,
+        platform_type=config.platform,
+        mc_version=mc_version,
+        plugins_dir=config.artifact_dir(kind),
+        lockfile=lockfile,
+        strategy=config.plugins_update_strategy,
+        check_cache_seconds=config.plugins_check_cache_seconds,
+        offline=offline,
+        tokens=config.api_tokens,
+        wasm_plugins_dir=config.wasm_plugins_dir if kind == ArtifactKind.PLUGIN else None,
+        kind=kind,
+    )
+
+
 def _has_config_changes(config: Config) -> bool:
     return bool(config.applied_templates or config.server_properties or config.config_overrides)
 
@@ -128,6 +169,7 @@ async def _async_main() -> None:
     )
     console.print()
     _check_permissions(config)
+    _warn_ignored_artifacts(config)
     lockfile = ServerLockfile.load(config.runtime_dir / SERVER_LOCK_FILENAME)
 
     log_phase("Platform JAR")
@@ -144,28 +186,21 @@ async def _async_main() -> None:
         log_phase("Templates & Configs")
         _apply_templates_and_overrides(config)
 
-    if (config.plugin_specs or lockfile.plugins) and config.platform in PLUGIN_PLATFORMS:
-        log_phase("Plugins")
-        await download_plugins(
-            plugin_specs=config.plugin_specs,
-            platform_type=config.platform,
-            mc_version=mc_version,
-            plugins_dir=config.plugins_dir,
-            lockfile=lockfile,
-            strategy=config.plugins_update_strategy,
-            check_cache_seconds=config.plugins_check_cache_seconds,
-            offline=offline,
-            tokens=config.api_tokens,
-            wasm_plugins_dir=config.wasm_plugins_dir,
+    # Datapacks go into the world, so they follow its import
+    for kind in (ArtifactKind.PLUGIN, ArtifactKind.MOD):
+        if kind in config.artifact_kinds:
+            await _install_artifacts(config, lockfile, kind, mc_version, offline)
+    if config.platform == PlatformType.PUMPKIN and (config.plugin_specs or lockfile.plugins):
+        apply_permission_grants(
+            permission_grants(config.plugin_specs, lockfile), config.runtime_dir / PUMPKIN_CONFIG_FILENAME
         )
-        if config.platform == PlatformType.PUMPKIN:
-            apply_permission_grants(
-                permission_grants(config.plugin_specs, lockfile), config.runtime_dir / PUMPKIN_CONFIG_FILENAME
-            )
 
     if config.world is not None:
         log_phase("World")
         await import_world(config.world, config.runtime_dir, config.api_tokens)
+
+    if ArtifactKind.DATAPACK in config.artifact_kinds:
+        await _install_artifacts(config, lockfile, ArtifactKind.DATAPACK, mc_version, offline)
 
     if config.icon is not None or ICON_LOCK_KEY in lockfile.extras:
         log_phase("Server Icon")
@@ -234,21 +269,30 @@ async def _async_update(target_plugin: str | None = None) -> None:
     config = load_config()
     setup_logging(verbose=config.verbose)
 
-    if config.platform not in PLUGIN_PLATFORMS:
-        console.print(f"[yellow]{config.platform.value} does not support plugins.[/yellow]")
-        return
-
-    if target_plugin and not any(make_lock_key(s.provider, s.identifier) == target_plugin for s in config.plugin_specs):
+    kinds = [
+        kind
+        for kind in config.artifact_kinds
+        if target_plugin is None
+        or any(make_lock_key(s.provider, s.identifier) == target_plugin for s in config.specs(kind))
+    ]
+    if target_plugin and not kinds:
+        variables = " or ".join(kind.variable for kind in config.artifact_kinds)
         console.print(
-            f"  [error]✗ Plugin '{target_plugin}' not found in configuration."
-            f" Use a valid lock-key (e.g. [info]modrinth:luckperms[/info])[/error]"
+            f"  [error]✗ '{target_plugin}' not found in {variables}."
+            " Use a valid lock-key (e.g. [info]modrinth:luckperms[/info])[/error]"
         )
         sys.exit(1)
 
     _check_permissions(config)
     lockfile = ServerLockfile.load(config.runtime_dir / SERVER_LOCK_FILENAME)
+    if not target_plugin:
+        kinds = [kind for kind in kinds if config.specs(kind) or lockfile.entries(kind)]
+        if not kinds:
+            plurals = " or ".join(kind.plural for kind in config.artifact_kinds)
+            console.print(f"[yellow]No {plurals} configured.[/yellow]")
+            return
 
-    log_header("⚡ Updating Plugins")
+    log_header(f"⚡ Updating {' & '.join(kind.plural.capitalize() for kind in kinds)}")
     console.print()
 
     # The Minecraft version is needed for compatibility checks
@@ -260,26 +304,31 @@ async def _async_update(target_plugin: str | None = None) -> None:
         tokens=config.api_tokens,
     )
 
-    log_phase("Plugins")
-    failures = await download_plugins(
-        plugin_specs=config.plugin_specs,
-        platform_type=config.platform,
-        mc_version=resolved_version.version,
-        plugins_dir=config.plugins_dir,
-        lockfile=lockfile,
-        # Update every plugin that can be updated, even if others fail
-        strategy=PluginUpdateStrategy.AUTO,
-        check_cache_seconds=0,
-        target_plugin=target_plugin,
-        tokens=config.api_tokens,
-        wasm_plugins_dir=config.wasm_plugins_dir,
-    )
+    failures: dict[ArtifactKind, list[str]] = {}
+    for kind in kinds:
+        log_phase(kind.plural.capitalize())
+        failures[kind] = await download_plugins(
+            plugin_specs=config.specs(kind),
+            platform_type=config.platform,
+            mc_version=resolved_version.version,
+            plugins_dir=config.artifact_dir(kind),
+            lockfile=lockfile,
+            # Update everything that can be updated, even if others fail
+            strategy=PluginUpdateStrategy.AUTO,
+            check_cache_seconds=0,
+            target_plugin=target_plugin,
+            tokens=config.api_tokens,
+            wasm_plugins_dir=config.wasm_plugins_dir if kind == ArtifactKind.PLUGIN else None,
+            kind=kind,
+        )
 
     console.print()
-    if failures:
-        console.print(f"  [error]✗ {len(failures)} plugin(s) could not be updated[/error]")
+    failed = {kind: len(f) for kind, f in failures.items() if f}
+    for kind, count in failed.items():
+        console.print(f"  [error]✗ {count} {kind}(s) could not be updated[/error]")
+    if failed:
         sys.exit(1)
-    console.print("  [success]✓[/success] Successfully updated plugins!")
+    console.print(f"  [success]✓[/success] Successfully updated {' and '.join(kind.plural for kind in kinds)}!")
 
 
 @click.group(invoke_without_command=True)
@@ -299,7 +348,7 @@ def reapply_cmd() -> None:
 
 @cli.command("check-updates")
 def check_updates_cmd() -> None:
-    """Show which plugins have updates available."""
+    """Show which plugins, mods and datapacks have updates available."""
     _run_async(_async_check_updates(), "check-updates")
 
 
@@ -312,9 +361,11 @@ def healthcheck_cmd() -> None:
 
 
 @cli.command("update")
-@click.option("--plugin", "-p", help="Update a single plugin by its lockfile entry (e.g. modrinth:luckperms)")
+@click.option(
+    "--plugin", "-p", help="Update a single plugin, mod or datapack by its lockfile entry (e.g. modrinth:luckperms)"
+)
 def update_cmd(plugin: str | None) -> None:
-    """Download plugin updates. Restart the server afterwards to load them."""
+    """Download plugin, mod and datapack updates. Restart the server afterwards to load them."""
     _run_async(_async_update(plugin), "update")
 
 

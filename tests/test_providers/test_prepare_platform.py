@@ -9,7 +9,7 @@ import pytest
 from pytest_httpx import HTTPXMock
 
 from orchestrator import http
-from orchestrator.constants import PlatformType, PluginProviderType, PluginUpdateStrategy
+from orchestrator.constants import ArtifactKind, PlatformType, PluginProviderType, PluginUpdateStrategy
 from orchestrator.lockfile import PluginLockEntry, ServerLockfile
 from orchestrator.plugins import download_plugins
 from orchestrator.plugins.base import PluginSpec
@@ -121,4 +121,4 @@ async def test_offline_plugins_keep_installed_and_report_missing(tmp_path: Path)
 
     assert failures == ["url:https://x/b.jar: not installed and the APIs are unreachable"]
     assert (plugins_dir / "a.jar").exists()
-    assert lockfile.plugins_checked_at is None
+    assert ArtifactKind.PLUGIN not in lockfile.checked_at

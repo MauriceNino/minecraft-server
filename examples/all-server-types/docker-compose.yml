@@ -181,3 +181,39 @@ services:
       VERSION: latest
       MEMORY: 1G
       ACCEPT_EULA: "true"
+
+  fabric:
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+    volumes:
+      - ./templates:/data/templates:ro
+      - ./data/fabric:/data/runtime
+    ports:
+      - "25583:25565"
+    # Give the server time to save worlds on shutdown (Docker's default is 10s)
+    stop_grace_period: 2m
+    env_file: .env
+    environment:
+      TYPE: FABRIC
+      VERSION: latest
+      MEMORY: 1G
+      ACCEPT_EULA: "true"
+
+  neoforge:
+    build:
+      context: ../../
+      dockerfile: Dockerfile
+    volumes:
+      - ./templates:/data/templates:ro
+      - ./data/neoforge:/data/runtime
+    ports:
+      - "25584:25565"
+    # Give the server time to save worlds on shutdown (Docker's default is 10s)
+    stop_grace_period: 2m
+    env_file: .env
+    environment:
+      TYPE: NEOFORGE
+      VERSION: latest
+      MEMORY: 2G
+      ACCEPT_EULA: "true"

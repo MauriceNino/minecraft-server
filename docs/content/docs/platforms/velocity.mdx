@@ -26,12 +26,12 @@ environment:
 The orchestrator automatically injects proxy-specific optimized JVM flags and resolves builds via the
 [PaperMC API](https://fill.papermc.io/v3/projects/velocity).
 
-## RCON Support
+## Plugins
 
-The orchestrator provides RCON support for Velocity via the **Velocircon** bridge plugin. The orchestrator
-automatically:
+Velocity loads Velocity plugins, listed in [`PLUGINS`](../../plugins). Spiget and CurseForge only host server plugins,
+so they don't work here. Proxies have no world, so `DATAPACKS` and the management protocol don't apply.
 
-1. Downloads the Velocircon plugin if missing.
-2. Injects the necessary RCON settings (port and password) into the plugin configuration.
+## RCON
 
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+Velocity has no built-in RCON, so the orchestrator installs the [Velocircon](https://github.com/code-lime/Velocircon)
+plugin and configures its port and password. See [RCON Variables](../../environment#rcon-variables).

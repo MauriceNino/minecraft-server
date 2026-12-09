@@ -27,14 +27,10 @@ environment:
   plugins support it.
 </Callout>
 
-## Plugins
+## Plugins & Datapacks
 
-Modrinth plugins are matched against the `bukkit` loaders. Hangar has no Spigot or Bukkit platform, so Hangar plugins
-need `[platform=paper]`, see [Hangar](../../plugins/hangar#platform-mapping).
+Bukkit loads Bukkit plugins, listed in [`PLUGINS`](../../plugins). Modrinth plugins are matched against the `bukkit`
+loader. Hangar has no Spigot or Bukkit platform, so Hangar plugins need `[platform=paper]`, see
+[Hangar](../../plugins/hangar#platform-mapping).
 
-## RCON Support
-
-The orchestrator automatically injects the necessary RCON settings (port and password) into your `server.properties`
-file at startup.
-
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+Datapacks from [`DATAPACKS`](../../datapacks) are installed into the world.

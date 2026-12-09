@@ -44,6 +44,10 @@ class AbstractPlatformProvider(ABC):
         await download_file(client, resolved.download_url, target, checksums)
         return target
 
+    def launch_file(self, runtime_dir: Path, server_file: Path, build: str) -> Path:
+        """The file the server is started from, by default the downloaded *server_file* itself."""
+        return server_file
+
     async def install_extras(  # noqa: B027
         self, resolved: ResolvedVersion, runtime_dir: Path, client: httpx.AsyncClient, lockfile: ServerLockfile
     ) -> None:

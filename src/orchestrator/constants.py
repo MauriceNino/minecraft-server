@@ -17,7 +17,30 @@ class PlatformType(StrEnum):
     SPIGOT = "SPIGOT"
     PUMPKIN = "PUMPKIN"
     PURPUR = "PURPUR"
+    FABRIC = "FABRIC"
+    NEOFORGE = "NEOFORGE"
     CUSTOM = "CUSTOM"
+
+
+class ArtifactKind(StrEnum):
+    """What PLUGINS, MODS and DATAPACKS install.
+
+    Plugins are for Bukkit-based servers and proxies, mods for mod loaders and datapacks for the world.
+    """
+
+    PLUGIN = "plugin"
+    MOD = "mod"
+    DATAPACK = "datapack"
+
+    @property
+    def plural(self) -> str:
+        """E.g. `plugins`, also the lockfile section."""
+        return f"{self}s"
+
+    @property
+    def variable(self) -> str:
+        """The environment variable that lists them."""
+        return self.plural.upper()
 
 
 class PluginProviderType(StrEnum):
@@ -45,9 +68,32 @@ SERVER_PLATFORMS = frozenset(
         PlatformType.SPIGOT,
         PlatformType.PUMPKIN,
         PlatformType.PURPUR,
+        PlatformType.FABRIC,
+        PlatformType.NEOFORGE,
         PlatformType.CUSTOM,
     }
 )
+
+# Mod loaders, which load mods from mods/ instead of plugins
+MOD_PLATFORMS = frozenset({PlatformType.FABRIC, PlatformType.NEOFORGE})
+
+# Servers with a world, which loads datapacks from its datapacks/ folder
+DATAPACK_PLATFORMS = SERVER_PLATFORMS - {PlatformType.PUMPKIN}
+
+# The providers each list accepts: Hangar, Spiget and the Pumpkin Market only host plugins
+_GENERAL_PROVIDERS = frozenset(
+    {
+        PluginProviderType.MODRINTH,
+        PluginProviderType.CURSEFORGE,
+        PluginProviderType.GITHUB,
+        PluginProviderType.URL,
+    }
+)
+PROVIDERS_BY_KIND: dict[ArtifactKind, frozenset[PluginProviderType]] = {
+    ArtifactKind.PLUGIN: frozenset(PluginProviderType),
+    ArtifactKind.MOD: _GENERAL_PROVIDERS,
+    ArtifactKind.DATAPACK: _GENERAL_PROVIDERS,
+}
 
 PROXY_PLATFORMS = frozenset(
     {
@@ -86,6 +132,23 @@ MODRINTH_PLATFORM_TAGS: dict[PlatformType, list[str]] = {
     PlatformType.PUMPKIN: ["paper", "spigot", "bukkit"],
     PlatformType.PURPUR: ["purpur", "paper", "spigot", "bukkit"],
     PlatformType.CUSTOM: ["paper", "spigot", "bukkit"],
+    PlatformType.FABRIC: ["fabric"],
+    PlatformType.NEOFORGE: ["neoforge"],
+}
+
+# Modrinth loaders of plugins, mods and datapacks, to tell which of them a project is
+MODRINTH_LOADERS_BY_KIND: dict[ArtifactKind, frozenset[str]] = {
+    ArtifactKind.PLUGIN: frozenset(
+        {"bukkit", "spigot", "paper", "folia", "purpur", "sponge", "velocity", "bungeecord", "waterfall"}
+    ),
+    ArtifactKind.MOD: frozenset({"fabric", "quilt", "forge", "neoforge", "liteloader", "modloader", "rift"}),
+    ArtifactKind.DATAPACK: frozenset({"datapack"}),
+}
+
+# Loader names CurseForge lists among a file's game versions
+CURSEFORGE_LOADER_NAMES: dict[PlatformType, str] = {
+    PlatformType.FABRIC: "Fabric",
+    PlatformType.NEOFORGE: "NeoForge",
 }
 
 # Hangar only knows PAPER, VELOCITY and WATERFALL

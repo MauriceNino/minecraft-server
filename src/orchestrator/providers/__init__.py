@@ -13,6 +13,8 @@ from orchestrator.logging import console
 from orchestrator.providers.base import AbstractPlatformProvider, ResolvedVersion
 from orchestrator.providers.bungeecord import BungeeCordProvider
 from orchestrator.providers.custom import CustomProvider
+from orchestrator.providers.fabric import FabricProvider
+from orchestrator.providers.neoforge import NeoForgeProvider
 from orchestrator.providers.paper import PaperProvider
 from orchestrator.providers.pumpkin import PumpkinProvider
 from orchestrator.providers.purpur import PurpurProvider
@@ -32,6 +34,8 @@ PROVIDERS: dict[PlatformType, AbstractPlatformProvider] = {
     PlatformType.SPIGOT: GetBukkitProvider(project="spigot"),
     PlatformType.PUMPKIN: PumpkinProvider(),
     PlatformType.PURPUR: PurpurProvider(),
+    PlatformType.FABRIC: FabricProvider(),
+    PlatformType.NEOFORGE: NeoForgeProvider(),
     PlatformType.CUSTOM: CustomProvider(),
 }
 
@@ -56,7 +60,7 @@ async def download_platform(
     lockfile: ServerLockfile,
     tokens: ApiTokens | None = None,
 ) -> Path:
-    """Make sure the server executable for *resolved* is in *runtime_dir* and return its path."""
+    """Make sure the server for *resolved* is installed in *runtime_dir* and return the file to start it from."""
     runtime_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
     jar_path = runtime_dir / resolved.filename
 
@@ -91,7 +95,7 @@ async def download_platform(
         await provider.install_extras(resolved, runtime_dir, client, lockfile)
 
     lockfile.save()
-    return jar_path
+    return provider.launch_file(runtime_dir, jar_path, resolved.build)
 
 
 def _installed_server(
@@ -109,7 +113,10 @@ def _installed_server(
     jar_path = runtime_dir / server.filename
     if not file_matches(jar_path, server.sha256):
         return None
-    return jar_path, server.version
+    launch_file = PROVIDERS[platform_type].launch_file(runtime_dir, jar_path, server.build)
+    if not launch_file.is_file():
+        return None
+    return launch_file, server.version
 
 
 async def prepare_platform(

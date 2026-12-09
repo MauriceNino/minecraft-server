@@ -53,6 +53,10 @@ the protocol listens on port `25585` with a generated secret. The orchestrator w
 Pumpkin enables the protocol by itself, on port `25575` with the secret `1234`. With `MSMP_ENABLED=false`, the
 orchestrator sets `enabled = false` instead, so it is really off.
 
+## Datapacks
+
+The orchestrator doesn't install [`DATAPACKS`](../../datapacks) on Pumpkin. They are ignored, with a warning.
+
 ## Plugin Support
 
 When running Pumpkin, the orchestrator automatically:

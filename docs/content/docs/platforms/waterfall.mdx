@@ -29,9 +29,13 @@ environment:
 
 The orchestrator resolves builds via the [PaperMC API](https://fill.papermc.io/v3/projects/waterfall).
 
-## RCON Support
+## Plugins
 
-Waterfall has no built-in RCON. The orchestrator installs the [bungee-rcon](https://github.com/orblazer/bungee-rcon)
-plugin and configures its port and password.
+Waterfall runs BungeeCord plugins, listed in [`PLUGINS`](../../plugins). Modrinth plugins are matched against the
+`waterfall` and `bungeecord` loaders, Hangar plugins against `WATERFALL`. Spiget and CurseForge only host server
+plugins, so they don't work here. Proxies have no world, so `DATAPACKS` and the management protocol don't apply.
 
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+## RCON
+
+Waterfall has no built-in RCON, so the orchestrator installs the [bungee-rcon](https://github.com/orblazer/bungee-rcon)
+plugin and configures its port and password. See [RCON Variables](../../environment#rcon-variables).

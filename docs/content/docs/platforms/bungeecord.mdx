@@ -30,12 +30,12 @@ The orchestrator downloads builds from [SpigotMC's Jenkins](https://hub.spigotmc
 
 ## Plugins
 
-BungeeCord runs the same plugins as Waterfall. Modrinth plugins are matched against the `bungeecord` and `waterfall`
-loaders, Hangar plugins against `WATERFALL`.
+BungeeCord runs BungeeCord plugins, the same as Waterfall, listed in [`PLUGINS`](../../plugins). Modrinth plugins are
+matched against the `bungeecord` and `waterfall` loaders, Hangar plugins against `WATERFALL`. Spiget and CurseForge only
+host server plugins, so they don't work here. Proxies have no world, so `DATAPACKS` and the management protocol don't
+apply.
 
-## RCON Support
+## RCON
 
-BungeeCord has no built-in RCON. The orchestrator installs the [bungee-rcon](https://github.com/orblazer/bungee-rcon)
-plugin and configures its port and password.
-
-See [RCON Variables](../../environment#rcon-variables) for configuration details.
+BungeeCord has no built-in RCON, so the orchestrator installs the [bungee-rcon](https://github.com/orblazer/bungee-rcon)
+plugin and configures its port and password. See [RCON Variables](../../environment#rcon-variables).

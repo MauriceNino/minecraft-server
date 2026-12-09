@@ -1,0 +1,39 @@
+---
+title: Fabric
+description: Lightweight mod loader for the latest Minecraft versions
+---
+
+**Fabric** is a lightweight mod loader that quickly supports new Minecraft versions, snapshots included.
+
+## Configuration
+
+Set `TYPE=FABRIC` to use this platform.
+
+```yaml
+environment:
+  TYPE: FABRIC
+  MODS: |
+    modrinth:fabric-api
+    modrinth:lithium
+```
+
+- **`VERSION`**: The Minecraft version (e.g., `1.21.1`), `latest` (default) for the newest release, or `experimental`
+  for the newest version including snapshots and release candidates.
+- **`BUILD`**: The Fabric Loader version (e.g., `0.20.1`), `latest` (default) for the newest stable loader, or
+  `experimental` for the newest loader.
+- **`MEMORY`**: Defines the heap size (e.g., `2G`, `512M`). Default is `1G`.
+- **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
+  [JVM Options](../../environment#jvm-options).
+
+The orchestrator downloads Fabric's server launcher from the [Fabric Meta API](https://meta.fabricmc.net). On its first
+start, the launcher downloads the Minecraft server and its libraries.
+
+## Mods & Datapacks
+
+Fabric loads mods instead of plugins, listed in [`MODS`](../../mods). Datapacks from [`DATAPACKS`](../../datapacks) are
+installed into the world.
+
+<Callout title="Hint" type="info">
+  Most Fabric mods need [Fabric API](https://modrinth.com/mod/fabric-api). Add `modrinth:fabric-api` to `MODS`, the
+  orchestrator warns about other missing dependencies.
+</Callout>

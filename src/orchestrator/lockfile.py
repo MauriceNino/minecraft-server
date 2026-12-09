@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from orchestrator.constants import ArtifactKind
 from orchestrator.logging import console
 
 if TYPE_CHECKING:
@@ -59,9 +60,22 @@ class ServerLockfile:
     path: Path
     plugins: dict[str, PluginLockEntry]
     server: ServerJarEntry | None = None
-    # ISO-8601 timestamp of the last complete, error-free plugin check
-    plugins_checked_at: str | None = None
     extras: dict[str, ExtraFileEntry] = field(default_factory=dict)
+    # Tracked like plugins, each in its own section
+    mods: dict[str, PluginLockEntry] = field(default_factory=dict)
+    datapacks: dict[str, PluginLockEntry] = field(default_factory=dict)
+    # ISO-8601 timestamp of the last complete, error-free check of each list, saved as e.g. `plugins_checked_at`
+    checked_at: dict[ArtifactKind, str] = field(default_factory=dict)
+
+    def entries(self, kind: ArtifactKind = ArtifactKind.PLUGIN) -> dict[str, PluginLockEntry]:
+        """The installed plugins, mods or datapacks."""
+        match kind:
+            case ArtifactKind.PLUGIN:
+                return self.plugins
+            case ArtifactKind.MOD:
+                return self.mods
+            case ArtifactKind.DATAPACK:
+                return self.datapacks
 
     @classmethod
     def load(cls, path: Path) -> ServerLockfile:
@@ -91,18 +105,20 @@ class ServerLockfile:
             raise NewerSchemaError(f"lockfile schema {schema_version}, this image supports up to {SCHEMA_VERSION}")
         server_raw = raw.get("server")
 
-        plugins: dict[str, PluginLockEntry] = {}
-        for key, val in raw.get("plugins", {}).items():
-            plugins[key] = PluginLockEntry(
-                display_name=val.get("display_name", ""),
-                version=val.get("version", "unknown"),
-                sha256=val.get("sha256"),
-                filename=val.get("filename", ""),
-                updated_at=val.get("updated_at", ""),
-                target_version=val.get("target_version"),
-                etag=val.get("etag"),
-                last_modified=val.get("last_modified"),
-            )
+        def parse_entries(section: str) -> dict[str, PluginLockEntry]:
+            return {
+                key: PluginLockEntry(
+                    display_name=val.get("display_name", ""),
+                    version=val.get("version", "unknown"),
+                    sha256=val.get("sha256"),
+                    filename=val.get("filename", ""),
+                    updated_at=val.get("updated_at", ""),
+                    target_version=val.get("target_version"),
+                    etag=val.get("etag"),
+                    last_modified=val.get("last_modified"),
+                )
+                for key, val in raw.get(section, {}).items()
+            }
 
         server: ServerJarEntry | None = None
         if server_raw:
@@ -125,20 +141,24 @@ class ServerLockfile:
             for key, val in raw.get("extras", {}).items()
         }
 
-        return cls(
-            path=path,
-            plugins=plugins,
-            server=server,
-            plugins_checked_at=raw.get("plugins_checked_at"),
-            extras=extras,
-        )
+        lockfile = cls(path=path, plugins={}, server=server, extras=extras)
+        for kind in ArtifactKind:
+            lockfile.entries(kind).update(parse_entries(kind.plural))
+            if checked_at := raw.get(f"{kind.plural}_checked_at"):
+                lockfile.checked_at[kind] = checked_at
+        return lockfile
 
     def save(self) -> None:
-        data: dict = {"schema_version": SCHEMA_VERSION, "plugins": {k: asdict(v) for k, v in self.plugins.items()}}
+        data: dict = {"schema_version": SCHEMA_VERSION}
+        for kind in ArtifactKind:
+            entries = self.entries(kind)
+            # Plugins are always written, as before mods and datapacks existed
+            if entries or kind == ArtifactKind.PLUGIN:
+                data[kind.plural] = {k: asdict(v) for k, v in entries.items()}
+            if kind in self.checked_at:
+                data[f"{kind.plural}_checked_at"] = self.checked_at[kind]
         if self.server is not None:
             data["server"] = asdict(self.server)
-        if self.plugins_checked_at is not None:
-            data["plugins_checked_at"] = self.plugins_checked_at
         if self.extras:
             data["extras"] = {k: asdict(v) for k, v in self.extras.items()}
 
@@ -150,21 +170,22 @@ class ServerLockfile:
             f.write("\n")
         os.replace(tmp_path, self.path)
 
-    def record_plugins_checked(self) -> None:
-        self.plugins_checked_at = datetime.now(UTC).isoformat()
+    def record_plugins_checked(self, kind: ArtifactKind = ArtifactKind.PLUGIN) -> None:
+        self.checked_at[kind] = datetime.now(UTC).isoformat()
 
-    def is_plugins_check_fresh(self, ttl_seconds: int) -> bool:
-        if not self.plugins_checked_at:
+    def is_plugins_check_fresh(self, ttl_seconds: int, kind: ArtifactKind = ArtifactKind.PLUGIN) -> bool:
+        checked_at = self.checked_at.get(kind)
+        if not checked_at:
             return False
         try:
-            checked = datetime.fromisoformat(self.plugins_checked_at)
+            checked = datetime.fromisoformat(checked_at)
         except ValueError:
             return False
 
         return datetime.now(UTC) - checked < timedelta(seconds=ttl_seconds)
 
-    def get_plugin(self, key: str) -> PluginLockEntry | None:
-        return self.plugins.get(key)
+    def get_plugin(self, key: str, kind: ArtifactKind = ArtifactKind.PLUGIN) -> PluginLockEntry | None:
+        return self.entries(kind).get(key)
 
     def update_plugin(
         self,
@@ -172,8 +193,9 @@ class ServerLockfile:
         resolved: ResolvedPlugin,
         file_path: Path,
         target_version: str,
+        kind: ArtifactKind = ArtifactKind.PLUGIN,
     ) -> None:
-        self.plugins[key] = PluginLockEntry(
+        self.entries(kind)[key] = PluginLockEntry(
             display_name=resolved.display_name,
             version=resolved.version,
             sha256=_compute_sha256(file_path),

@@ -135,11 +135,13 @@ def _print_update_groups(groups: UpdateGroups, strategy: PluginUpdateStrategy) -
 
 
 async def check_plugin_updates(config: Config) -> None:
-    """Print the plugins grouped by available updates, with the lock key `update -p` takes."""
-    log_phase("Checking for Plugin Updates")
+    """Print the plugins, mods and datapacks grouped by available updates, with the lock key `update -p` takes."""
+    kinds = [kind for kind in config.artifact_kinds if config.specs(kind)]
+    log_phase(f"Checking for {' & '.join(kind.capitalize() for kind in kinds) or 'Plugin'} Updates")
 
-    if not config.plugin_specs:
-        console.print("[yellow]No plugins configured.[/yellow]")
+    if not kinds:
+        plurals = " or ".join(kind.plural for kind in config.artifact_kinds) or "plugins"
+        console.print(f"[yellow]No {plurals} configured.[/yellow]")
         return
 
     lockfile = ServerLockfile.load(config.runtime_dir / SERVER_LOCK_FILENAME)
@@ -149,8 +151,11 @@ async def check_plugin_updates(config: Config) -> None:
         if mc_version is None:
             return
 
-        console.print("Resolving plugins... (this might take a few seconds)")
-        resolutions = await resolve_all_plugins(config.plugin_specs, config.platform, mc_version, lockfile, client)
-        latest_versions = await _resolve_latest_versions(resolutions, config.platform, mc_version, client)
-
-    _print_update_groups(classify_updates(resolutions, latest_versions), config.plugins_update_strategy)
+        for kind in kinds:
+            console.print()
+            console.print(f"Resolving {kind.plural}... (this might take a few seconds)")
+            resolutions = await resolve_all_plugins(
+                config.specs(kind), config.platform, mc_version, lockfile, client, kind
+            )
+            latest_versions = await _resolve_latest_versions(resolutions, config.platform, mc_version, client)
+            _print_update_groups(classify_updates(resolutions, latest_versions), config.plugins_update_strategy)
