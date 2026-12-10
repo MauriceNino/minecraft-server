@@ -270,3 +270,56 @@ class TestWrongList:
                 await CurseForgeProvider().resolve(
                     _spec(PluginProviderType.CURSEFORGE, "jei"), PlatformType.PAPER, "26.3", client
                 )
+
+
+class TestCustomJar:
+    """MODS on TYPE=CUSTOM, where [platform=...] says which mod loader the JAR runs."""
+
+    def test_custom_takes_plugins_and_mods(self) -> None:
+        config = load_config(environ={"TYPE": "CUSTOM", "CUSTOM_JAR": "https://x/server.jar"})
+
+        assert config.artifact_kinds == [ArtifactKind.PLUGIN, ArtifactKind.MOD, ArtifactKind.DATAPACK]
+
+    async def test_modrinth_needs_the_loader(self) -> None:
+        async with httpx.AsyncClient() as client:
+            with pytest.raises(RuntimeError, match=r"doesn't say which mod loader.*\[platform=fabric\]"):
+                await ModrinthProvider().resolve(_mod_spec(), PlatformType.CUSTOM, "26.3", client)
+
+    async def test_modrinth_with_the_loader(self, httpx_mock: HTTPXMock) -> None:
+        _mock_modrinth(httpx_mock)
+        spec = PluginSpec(
+            PluginProviderType.MODRINTH, "lithium", "latest", False, {"platform": "fabric"}, ArtifactKind.MOD
+        )
+
+        async with httpx.AsyncClient() as client:
+            resolved = await ModrinthProvider().resolve(spec, PlatformType.CUSTOM, "26.3", client)
+
+        assert resolved.version == "0.15.0"
+        params = httpx_mock.get_requests(url=re.compile(rf"{MODRINTH}/version\?.*"))[0].url.params
+        assert json.loads(params["loaders"]) == ["fabric"]
+
+    async def test_curseforge_needs_the_loader(self) -> None:
+        spec = PluginSpec(PluginProviderType.CURSEFORGE, "42", "latest", False, kind=ArtifactKind.MOD)
+
+        async with create_http_client(tokens=ApiTokens(curseforge="key")) as client:
+            with pytest.raises(RuntimeError, match="doesn't say which mod loader"):
+                await CurseForgeProvider().resolve(spec, PlatformType.CUSTOM, "26.3", client)
+
+    async def test_curseforge_filters_by_the_loader(self, httpx_mock: HTTPXMock) -> None:
+        files = [
+            _curseforge_file("neoforge-newer", "2026-03-01T00:00:00Z", "NeoForge"),
+            _curseforge_file("fabric", "2026-02-01T00:00:00Z", "Fabric"),
+        ]
+        httpx_mock.add_response(url=f"{CURSEFORGE}/mods/42", json={"data": {"id": 42, "name": "Demo", "classId": 6}})
+        httpx_mock.add_response(
+            url=f"{CURSEFORGE}/mods/42/files?pageSize=50&gameVersion=26.3&index=0",
+            json={"data": files, "pagination": {"totalCount": 2}},
+        )
+        spec = PluginSpec(
+            PluginProviderType.CURSEFORGE, "42", "latest", False, {"platform": "fabric"}, ArtifactKind.MOD
+        )
+
+        async with create_http_client(tokens=ApiTokens(curseforge="key")) as client:
+            resolved = await CurseForgeProvider().resolve(spec, PlatformType.CUSTOM, "26.3", client)
+
+        assert resolved.version == "fabric"

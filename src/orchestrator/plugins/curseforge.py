@@ -84,8 +84,15 @@ class CurseForgeProvider(AbstractPluginProvider):
         supported = DATAPACK_PLATFORMS if is_datapack else BUKKIT_BASED_PLATFORMS | MOD_PLATFORMS
         if not spec.force and platform_type not in supported:
             raise self._platform_not_supported(spec, [platform_type])
-        # Mods list their loaders among the game versions, files of other loaders don't run
-        loader = None if spec.force or is_datapack else CURSEFORGE_LOADER_NAMES.get(platform_type)
+        # Mods list their loaders among the game versions, files of other loaders don't run.
+        # [platform=...] sets the loader, e.g. for mods on a custom JAR.
+        custom_platform = spec.param("platform")
+        if spec.kind == ArtifactKind.MOD and not custom_platform and platform_type not in MOD_PLATFORMS:
+            raise self._mod_loader_required(spec, platform_type)
+        if custom_platform:
+            loader: str | None = custom_platform
+        else:
+            loader = None if spec.force or is_datapack else CURSEFORGE_LOADER_NAMES.get(platform_type)
 
         is_alias = spec.version in ("latest", "experimental")
         if not is_alias and not spec.version.isdigit():

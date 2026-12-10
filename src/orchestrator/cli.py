@@ -124,12 +124,15 @@ class Config:
 
     @property
     def artifact_kinds(self) -> list[ArtifactKind]:
-        """The lists the platform installs: plugins or mods, and datapacks if it has a world."""
+        """The lists the platform installs: plugins and/or mods, and datapacks if it has a world.
+
+        A custom JAR may be a plugin server, a mod loader or a hybrid of both, so it takes both lists.
+        """
         kinds: list[ArtifactKind] = []
-        if self.platform in MOD_PLATFORMS:
-            kinds.append(ArtifactKind.MOD)
-        elif self.platform in PLUGIN_PLATFORMS:
+        if self.platform in PLUGIN_PLATFORMS:
             kinds.append(ArtifactKind.PLUGIN)
+        if self.platform in MOD_PLATFORMS or self.platform == PlatformType.CUSTOM:
+            kinds.append(ArtifactKind.MOD)
         if self.platform in DATAPACK_PLATFORMS:
             kinds.append(ArtifactKind.DATAPACK)
         return kinds

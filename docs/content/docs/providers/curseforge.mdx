@@ -64,3 +64,14 @@ Use the `!` flag to bypass the platform, loader and Minecraft version checks:
 PLUGINS: |
   curseforge:12345@latest!
 ```
+
+## Override Platform
+
+The `platform` parameter only picks files for that mod loader, instead of the one your `TYPE` runs:
+
+```yaml
+MODS: |
+  curseforge:jei[platform=neoforge]
+```
+
+Unlike the other checks, `!` doesn't turn this filter off.

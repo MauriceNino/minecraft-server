@@ -5,7 +5,7 @@ description: Run any server JAR that isn't supported directly
 
 `TYPE=CUSTOM` runs a server JAR you provide, for example a fork that isn't supported directly or a build of your own. It
 is treated like a Bukkit-based server: settings go into `server.properties`, the EULA is written, and `PLUGINS` installs
-plugins into `plugins/`.
+plugins into `plugins/`. For mod loaders and hybrids, `MODS` installs mods into `mods/`.
 
 ## Configuration
 
@@ -32,11 +32,29 @@ environment:
 
 `BUILD` is not used with `TYPE=CUSTOM`.
 
-## Plugins & Datapacks
+## Plugins, Mods & Datapacks
 
 Plugins from [`PLUGINS`](../../plugins) are treated as Bukkit plugins: Modrinth plugins are matched against the `paper`,
 `spigot` and `bukkit` loaders, Hangar plugins against `PAPER`. If your JAR isn't Bukkit-based, leave `PLUGINS` empty.
 Datapacks from [`DATAPACKS`](../../datapacks) are installed into the world.
+
+If your JAR loads mods, for example a Quilt server launcher or a hybrid like Arclight that loads plugins and mods, list
+them in [`MODS`](../../mods). The orchestrator can't tell which mod loader the JAR runs, so Modrinth and CurseForge mods
+need it in the `platform` parameter:
+
+```yaml
+environment:
+  TYPE: CUSTOM
+  CUSTOM_JAR: https://example.com/builds/my-quilt-server.jar
+  VERSION: 26.3
+  MODS: |
+    modrinth:lithium[platform=quilt]
+    curseforge:jei[platform=neoforge]
+    url:https://example.com/my-mod-1.0.jar
+```
+
+The value is the loader's name, like `fabric`, `quilt`, `forge` or `neoforge`. GitHub and URL mods are downloaded as
+they are and need no `platform`.
 
 ## RCON and Management Protocol
 

@@ -97,6 +97,15 @@ class AbstractPluginProvider(ABC):
         return RuntimeError(f"{spec.label} does not have a version '{spec.version}'. Try using a different version.")
 
     @staticmethod
+    def _mod_loader_required(spec: PluginSpec, platform_type: PlatformType) -> RuntimeError:
+        """For a mod on a platform that isn't a known mod loader, like TYPE=CUSTOM."""
+        return RuntimeError(
+            f"TYPE={platform_type} doesn't say which mod loader the server runs. Set it with "
+            f"[info]{spec.provider}:{spec.identifier}\\[platform=fabric]@{spec.version}[/info] "
+            "(or forge, neoforge, quilt)"
+        )
+
+    @staticmethod
     def _wrong_kind(spec: PluginSpec, actual: list[ArtifactKind]) -> RuntimeError:
         """For an entry in the wrong list, e.g. a mod listed in PLUGINS. *actual* is what the project offers."""
         requirements = {

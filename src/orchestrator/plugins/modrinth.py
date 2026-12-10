@@ -6,6 +6,7 @@ from typing import TypedDict, cast
 import httpx
 
 from orchestrator.constants import (
+    MOD_PLATFORMS,
     MODRINTH_LOADERS_BY_KIND,
     MODRINTH_PLATFORM_TAGS,
     PROXY_PLATFORMS,
@@ -82,6 +83,8 @@ class ModrinthProvider(AbstractPluginProvider):
         client: httpx.AsyncClient,
     ) -> ResolvedPlugin:
         custom_platform = spec.param("platform")
+        if spec.kind == ArtifactKind.MOD and not custom_platform and platform_type not in MOD_PLATFORMS:
+            raise self._mod_loader_required(spec, platform_type)
         if custom_platform:
             platforms = [custom_platform.lower()]
         elif spec.kind == ArtifactKind.DATAPACK:
