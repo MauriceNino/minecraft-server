@@ -26,6 +26,8 @@ environment:
     file into the container, e.g. `./server.jar:/jars/server.jar:ro`.
 - **`VERSION`**: The Minecraft version the JAR is for. It is only used to check plugins and the Java version against.
   With `latest` (the default), these checks are skipped.
+- **`CUSTOM_PLUGINS_DIR`** / **`CUSTOM_MODS_DIR`**: If your JAR loads plugins or mods from another folder. See
+  [Server Software](../../environment#server-software).
 - **`MEMORY`**: Defines the heap size (e.g., `2G`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
   [JVM Options](../../environment#jvm-options).

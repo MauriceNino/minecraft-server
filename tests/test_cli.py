@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from orchestrator.cli import _collect_config_overrides, load_config
@@ -309,3 +311,34 @@ class TestCollectConfigOverrides:
         assert _collect_config_overrides({}) == []
         assert _collect_config_overrides({"CONFIG_PATHS": ""}) == []
         assert _collect_config_overrides({"CONFIG_PATHS": "   \n  \n"}) == []
+
+
+class TestCustomDirs:
+    def test_defaults(self) -> None:
+        config = load_config(environ={"TYPE": "CUSTOM", "CUSTOM_JAR": "/server.jar"})
+
+        assert config.plugins_dir == Path("/data/runtime/plugins")
+        assert config.mods_dir == Path("/data/runtime/mods")
+
+    def test_custom_folders(self) -> None:
+        config = load_config(
+            environ={
+                "TYPE": "CUSTOM",
+                "CUSTOM_JAR": "/server.jar",
+                "CUSTOM_PLUGINS_DIR": "addons/plugins",
+                "CUSTOM_MODS_DIR": "loader/mods/",
+            }
+        )
+
+        assert config.plugins_dir == Path("/data/runtime/addons/plugins")
+        assert config.mods_dir == Path("/data/runtime/loader/mods")
+
+    def test_every_platform(self) -> None:
+        config = load_config(environ={"TYPE": "FABRIC", "CUSTOM_MODS_DIR": "addons"})
+
+        assert config.mods_dir == Path("/data/runtime/addons")
+
+    @pytest.mark.parametrize("value", ["/plugins", "../plugins", "a/../../b"])
+    def test_outside_the_runtime_directory(self, value: str) -> None:
+        with pytest.raises(SystemExit, match="Invalid CUSTOM_MODS_DIR"):
+            load_config(environ={"TYPE": "CUSTOM", "CUSTOM_JAR": "/server.jar", "CUSTOM_MODS_DIR": value})

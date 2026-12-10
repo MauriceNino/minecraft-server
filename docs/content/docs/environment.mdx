@@ -30,6 +30,12 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
     `TYPE=CUSTOM`, ignored otherwise. See [Custom JAR](../platforms/custom).
   - **Default:** unset
 
+- **`CUSTOM_PLUGINS_DIR`** / **`CUSTOM_MODS_DIR`**
+  - **Description:** Where `PLUGINS` and `MODS` are installed, relative to the runtime directory, for servers that load
+    them from another folder, mostly [custom JARs](../platforms/custom). Paths outside the runtime directory are
+    rejected. Files in the previous folder are not removed when you change it.
+  - **Default:** `plugins` and `mods`
+
 - **`ACCEPT_EULA`**
   - **Description:** Java servers only start once you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA). Set
     this to `true` to write `eula=true` to `eula.txt`. Proxies don't need it.

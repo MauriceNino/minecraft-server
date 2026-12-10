@@ -318,6 +318,17 @@ def _parse_plugin_lines(raw: str, kind: ArtifactKind = ArtifactKind.PLUGIN) -> l
     return [_parse_plugin_spec(line, kind) for line in _parse_multiline(raw) if not line.startswith("#")]
 
 
+def _runtime_subdir(env: dict[str, str], name: str, runtime_dir: Path, default: Path) -> Path:
+    """A folder inside the runtime directory, set by *name* as a path relative to it."""
+    raw = env.get(name, "").strip()
+    if not raw:
+        return default
+    path = Path(raw)
+    if path.is_absolute() or ".." in path.parts:
+        raise SystemExit(f"Invalid {name}={raw!r}: use a path inside the runtime directory, like plugins")
+    return runtime_dir / path
+
+
 def _renamed_variable(env: dict[str, str], name: str, old_name: str, default: str) -> tuple[str, str]:
     """The name and value of a renamed variable. The old name still works, so existing setups don't break."""
     for candidate in (name, old_name):
@@ -352,6 +363,9 @@ def load_config(environ: dict[str, str] | None = None) -> Config:
         plugins_dir = runtime_dir / "patchbukkit" / "patchbukkit-plugins"
     else:
         plugins_dir = runtime_dir / "plugins"
+    # For servers that load plugins or mods from other folders than the usual ones, mostly custom JARs
+    plugins_dir = _runtime_subdir(env, "CUSTOM_PLUGINS_DIR", runtime_dir, plugins_dir)
+    mods_dir = _runtime_subdir(env, "CUSTOM_MODS_DIR", runtime_dir, runtime_dir / "mods")
 
     try:
         plugin_specs = _parse_plugin_lines(env.get("PLUGINS", ""))
@@ -434,7 +448,7 @@ def load_config(environ: dict[str, str] | None = None) -> Config:
         runtime_dir=runtime_dir,
         plugins_dir=plugins_dir,
         wasm_plugins_dir=runtime_dir / "plugins",
-        mods_dir=runtime_dir / "mods",
+        mods_dir=mods_dir,
         plugin_specs=plugin_specs,
         mod_specs=mod_specs,
         datapack_specs=datapack_specs,
