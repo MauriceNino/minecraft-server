@@ -7,6 +7,7 @@
 
   [![License](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
   [![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+  [![Discord](https://img.shields.io/badge/discord-join-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/3teHFBNQ9W)
 </div>
 
 ---
@@ -15,7 +16,7 @@
 
 On every start, the container downloads the server JAR, installs and updates your plugins, mods and datapacks, applies your config templates and then launches the server. Everything is declared in environment variables, so the whole server lives in your `docker-compose.yml`.
 
-📖 **[Documentation](https://mauricenino.github.io/minecraft-server/)**
+📖 **[Documentation](https://mauricenino.github.io/minecraft-server/)** · 💬 **[Discord](https://discord.gg/3teHFBNQ9W)**
 
 ## Features
 
