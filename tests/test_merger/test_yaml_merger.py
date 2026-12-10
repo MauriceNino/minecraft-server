@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from ruamel.yaml import YAML
 
 from orchestrator.merger.yaml_merger import merge_yaml
@@ -98,3 +99,39 @@ class TestMergeYaml:
         result = _yaml.load(target.read_text())
         assert result == {"a": 1, "servers": {"lobby": "host", "keep": True}, "z": 2}
         assert list(result["servers"]) == ["lobby", "keep"]
+
+    _LONG = "{#f3f5a9}Der Anfang ist gemacht! Die ersten {#f5a7a6}10 Geschenke {#f3f5a9}liegen unterm Baum. Viel Spaß!"
+
+    def test_long_strings_wrap_by_default(self, tmp_path: Path) -> None:
+        target = tmp_path / "config.yml"
+        merge_yaml(target, f'messages:\n  - "{self._LONG}"\n')
+
+        assert self._LONG not in target.read_text()
+        assert _yaml.load(target.read_text())["messages"] == [self._LONG]
+
+    def test_content_wrap_nowrap(self, tmp_path: Path) -> None:
+        target = tmp_path / "config.yml"
+        merge_yaml(target, f'# content-wrap: nowrap\nmessages:\n  - "{self._LONG}"\n')
+
+        assert f'"{self._LONG}"' in target.read_text()
+
+    def test_content_wrap_nowrap_reflows_existing_file(self, tmp_path: Path) -> None:
+        target = tmp_path / "config.yml"
+        head, tail = self._LONG.split(" Die ersten ", 1)
+        target.write_text(f'old:\n  - "{head}\n    Die ersten {tail}"\n')
+
+        merge_yaml(target, "# content-wrap: nowrap\nnew: 1\n")
+
+        assert f'"{self._LONG}"' in target.read_text()
+        assert "# content-wrap" not in target.read_text()
+
+    def test_content_wrap_columns(self, tmp_path: Path) -> None:
+        target = tmp_path / "config.yml"
+        merge_yaml(target, f'# content-wrap: 200\nmessages:\n  - "{self._LONG}"\n')
+
+        assert f'"{self._LONG}"' in target.read_text()
+
+    @pytest.mark.parametrize("value", ["", "abc", "0", "-5"])
+    def test_content_wrap_invalid(self, tmp_path: Path, value: str) -> None:
+        with pytest.raises(ValueError, match="content-wrap"):
+            merge_yaml(tmp_path / "config.yml", f"# content-wrap: {value}\na: 1\n")

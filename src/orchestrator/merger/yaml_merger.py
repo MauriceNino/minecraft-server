@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 from typing import Any
 
@@ -9,9 +10,31 @@ from ruamel.yaml.comments import CommentedMap, CommentedSeq
 
 from orchestrator.merger.sigils import KeySigil, parse_key_sigil, strip_sigils
 
-# Round-trip instance, keeps comments and formatting of the existing file
-_yaml = YAML()
-_yaml.preserve_quotes = True
+# A top-level `# content-wrap: <columns|nowrap>` comment in the overlay sets the line width of the written file
+_CONTENT_WRAP_RE = re.compile(r"^#[ \t]*content-wrap:[ \t]*(\S*)[ \t]*$", re.MULTILINE)
+_NO_WRAP_WIDTH = 2**31 - 1
+
+
+def _make_yaml(width: int | None = None) -> YAML:
+    """Round-trip instance that keeps comments of the existing file. Wraps at *width* (ruamel's 80 if unset)."""
+    yaml = YAML()
+    yaml.preserve_quotes = True
+    if width is not None:
+        yaml.width = width
+    return yaml
+
+
+def _parse_content_wrap(overlay_content: str) -> int | None:
+    """Read the `# content-wrap:` directive: a column count, or `nowrap` to never fold long strings."""
+    match = _CONTENT_WRAP_RE.search(overlay_content)
+    if match is None:
+        return None
+    value = match.group(1)
+    if value.lower() == "nowrap":
+        return _NO_WRAP_WIDTH
+    if value.isdigit() and int(value) > 0:
+        return int(value)
+    raise ValueError(f"Invalid '# content-wrap: {value}', expected a positive number or 'nowrap'")
 
 
 def _merge_into(base: CommentedMap, overlay: dict[Any, Any]) -> None:
@@ -57,6 +80,7 @@ def _strip_sigils_in_place(node: Any) -> None:
 
 def merge_yaml(existing_path: Path, overlay_content: str) -> None:
     """Deep-merge *overlay_content* into the YAML file at *existing_path*, creating it if needed."""
+    _yaml = _make_yaml(_parse_content_wrap(overlay_content))
     overlay: CommentedMap = _yaml.load(overlay_content) or CommentedMap()
 
     if existing_path.exists():

@@ -86,6 +86,13 @@ server:
     cache: false # [!code ++]
 ```
 
+<Callout title="Long strings">
+  YAML files are written with long strings folded onto a second line at 80 columns, which some plugins can't read. Add
+  `# content-wrap: nowrap` (or a column count like `# content-wrap: 120`) as a top-level comment in the template to
+  change the width of that file. It applies to the whole file, including values that are already wrapped. Anything but a
+  positive number or `nowrap` fails the merge.
+</Callout>
+
 ### JSON (`.json`)
 
 JSON supports the exact same nested behavior. Here we `!replace` the features dict completely and `!delete` a deprecated
