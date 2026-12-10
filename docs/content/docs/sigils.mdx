@@ -7,8 +7,8 @@ import { File, Folder, Files } from 'fumadocs-ui/components/files';
 
 A **sigil** is a prefix that changes how the orchestrator handles a file, directory or config key instead of merging it.
 
-They can be applied to physical filenames inside a [Templates folder](../templates), or bound to injection keys mapped
-inside Docker `CONFIG_PATHS` ([Configuration Injection](../config)).
+They can be applied to physical filenames inside a [Templates folder](/docs/templates), or bound to injection keys
+mapped inside Docker `CONFIG_PATHS` ([Configuration Injection](/docs/config)).
 
 ## Breakdown of Action Sigils
 
@@ -28,7 +28,7 @@ inside Docker `CONFIG_PATHS` ([Configuration Injection](../config)).
   - **Behavior:** This is the default behavior when no sigil is present. It instructs the orchestrator to merge the
     target file if it exists, and do nothing if it doesn't.
 
-Files in formats that can't be [merged](../merging) are overwritten instead of merged.
+Files in formats that can't be [merged](/docs/merging) are overwritten instead of merged.
 
 ### Sigils on Folders
 
@@ -118,4 +118,4 @@ Keep in mind that unless you bypass it with `!replace:`, files that exist on bot
 format.
 
 Inside YAML, JSON, TOML, HOCON and Properties files, `!replace:` and `!delete:` also work on single keys. Read the
-[Deep Merging](../merging) guide for how each format behaves.
+[Deep Merging](/docs/merging) guide for how each format behaves.

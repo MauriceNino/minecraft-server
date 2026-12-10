@@ -49,8 +49,8 @@ GitHub releases can contain multiple file assets. The orchestrator picks the cor
    ignored.
 2. **Exactly one file** -> that file is used directly.
 3. **Multiple files** -> the file whose name contains a loader keyword for your platform is selected (the same keywords
-   as the [Modrinth loaders](../modrinth#smart-filtering), e.g. for Paper: `paper`, `spigot` or `bukkit`, and `datapack`
-   for datapacks).
+   as the [Modrinth loaders](/docs/providers/modrinth#smart-filtering), e.g. for Paper: `paper`, `spigot` or `bukkit`,
+   and `datapack` for datapacks).
 4. **No file, or the selection is still ambiguous** -> an error is raised, with a hint to use the `regex=` parameter.
 
 ## The `regex` Parameter
@@ -78,7 +78,7 @@ orchestrator checks releases on every container boot, you may hit this limit if 
 
 The orchestrator makes **one request per `github:` entry** whenever updates are checked. For example, with 10 of them,
 every check makes 10 requests. Restarts within
-[`DOWNLOADS_CHECK_CACHE`](../#development-check-cache-downloads_check_cache) don't check again.
+[`DOWNLOADS_CHECK_CACHE`](/docs/providers#development-check-cache-downloads_check_cache) don't check again.
 
 To increase the limit to **5,000 requests per hour**, set the `GITHUB_TOKEN` environment variable to a
 [Personal Access Token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)

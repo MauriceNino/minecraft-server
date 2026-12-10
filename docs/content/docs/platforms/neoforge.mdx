@@ -25,7 +25,7 @@ environment:
 - **`MEMORY`**: Defines the heap size (e.g., `2G`, `512M`). Default is `1G`, which is too little for most modded
   servers.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 The orchestrator downloads the NeoForge installer from the [NeoForged Maven](https://maven.neoforged.net) and runs it,
 which takes a minute on the first start and after NeoForge updates. The `run.sh` and `user_jvm_args.txt` it creates are
@@ -33,5 +33,5 @@ not used: set JVM options with `JVM_EXTRA_FLAGS`.
 
 ## Mods & Datapacks
 
-NeoForge loads mods instead of plugins, listed in [`MODS`](../../mods). Datapacks from [`DATAPACKS`](../../datapacks)
+NeoForge loads mods instead of plugins, listed in [`MODS`](/docs/mods). Datapacks from [`DATAPACKS`](/docs/datapacks)
 are installed into the world.

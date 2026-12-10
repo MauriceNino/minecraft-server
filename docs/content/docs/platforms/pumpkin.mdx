@@ -27,26 +27,26 @@ environment:
 - **`MEMORY` / `JVM_FLAGS` / `JVM_EXTRA_FLAGS`**: As Pumpkin runs as a native Rust binary, these Java-specific variables
   are **ignored**.
 - **`GITHUB_TOKEN`**: Optional. The releases are looked up with the GitHub API, see
-  [API Tokens](../../environment#api-tokens).
+  [API Tokens](/docs/environment#api-tokens).
 
 The lockfile records the Pumpkin version (e.g. `0.2.2`) as the build of a stable release. The nightly release is
 published again under the same tag, so a new nightly build is detected by its checksum. The binary is available for
 `amd64` and `arm64`.
 
-Pumpkin doesn't read `server.properties`, so the [shortcuts](../../environment#server-properties-shortcuts), `WORLD` and
+Pumpkin doesn't read `server.properties`, so the [shortcuts](/docs/environment#server-properties-shortcuts), `WORLD` and
 `ACCEPT_EULA` don't apply. Pumpkin reads all its settings from `pumpkin.toml` in the runtime directory. Configure it
-with [templates](../../templates) or [`CONFIG_PATHS`](../../config). Pumpkin adds any missing settings with their
+with [templates](/docs/templates) or [`CONFIG_PATHS`](/docs/config). Pumpkin adds any missing settings with their
 defaults on start.
 
-[`ICON`](../../environment#server-icon) works: besides writing `server-icon.png`, the orchestrator points `favicon_path`
-in `pumpkin.toml` at it. The [health check](../../docker#health-check) reads the Java address from `[networking.java]`.
+[`ICON`](/docs/environment#server-icon) works: besides writing `server-icon.png`, the orchestrator points `favicon_path`
+in `pumpkin.toml` at it. The [health check](/docs/docker#health-check) reads the Java address from `[networking.java]`.
 
 ## RCON and Management Protocol
 
-Pumpkin has no RCON, so the [RCON variables](../../environment#rcon-variables) don't apply and
-[`mc-rcon`](../../scripts#mc-rcon) only prints that RCON is not supported. Use [`mc-msmp`](../../scripts#mc-msmp)
+Pumpkin has no RCON, so the [RCON variables](/docs/environment#rcon-variables) don't apply and
+[`mc-rcon`](/docs/scripts#mc-rcon) only prints that RCON is not supported. Use [`mc-msmp`](/docs/scripts#mc-msmp)
 instead: Pumpkin offers the management protocol, and the
-[management protocol variables](../../environment#management-protocol-variables) work as on other servers: by default,
+[management protocol variables](/docs/environment#management-protocol-variables) work as on other servers: by default,
 the protocol listens on port `25585` with a generated secret. The orchestrator writes these settings to
 `[networking.management]` in `pumpkin.toml` (`enabled`, `address` and `secret`).
 
@@ -55,7 +55,7 @@ orchestrator sets `enabled = false` instead, so it is really off.
 
 ## Datapacks
 
-The orchestrator doesn't install [`DATAPACKS`](../../datapacks) on Pumpkin. They are ignored, with a warning.
+The orchestrator doesn't install [`DATAPACKS`](/docs/datapacks) on Pumpkin. They are ignored, with a warning.
 
 ## Plugin Support
 
@@ -70,10 +70,10 @@ When running Pumpkin, the orchestrator automatically:
    `plugins/libpatchbukkit-<arch>-Linux.so.disabled` and logs a warning, and Bukkit plugins don't load. Once the
    versions match again, through a new build of either, it's enabled on the next start.
 3. Redirects all defined `PLUGINS` to the specialized `patchbukkit/patchbukkit-plugins` directory, where PatchBukkit
-   loads them. WebAssembly plugins from the [Pumpkin Market](../../providers/pumpkin) (`pumpkin:`) go to `plugins/`,
+   loads them. WebAssembly plugins from the [Pumpkin Market](/docs/providers/pumpkin) (`pumpkin:`) go to `plugins/`,
    where Pumpkin loads them itself. They need their permissions granted, see
-   [Permissions](../../providers/pumpkin#permissions).
+   [Permissions](/docs/providers/pumpkin#permissions).
 
 Modrinth plugins are matched against the `paper`, `spigot` and `bukkit` loaders. Spiget and CurseForge plugins are
 allowed like on Bukkit-based servers. Hangar has no mapping for Pumpkin, so Hangar plugins need `[platform=paper]`, see
-[Hangar](../../providers/hangar#platform-mapping).
+[Hangar](/docs/providers/hangar#platform-mapping).

@@ -4,7 +4,7 @@ description: Injecting environment variables into configuration files
 ---
 
 The orchestrator supports dynamic variable interpolation across all configuration files handled during the
-[Templates](../templates) and [Config Injection](../config) phases.
+[Templates](/docs/templates) and [Config Injection](/docs/config) phases.
 
 This allows you to keep sensitive credentials or dynamic values (like hostnames, ports, or API keys) out of your
 template files and manage them entirely via Docker environment variables.
@@ -37,7 +37,7 @@ database:
    variable.
 2. **Replacement:** Every `$[NAME]` placeholder is replaced with the value of the environment variable `NAME`. Names may
    contain letters, digits and underscores and must not start with a digit.
-3. **Pipeline:** The interpolated content is then [deep-merged](../merging) or written to the runtime directory.
+3. **Pipeline:** The interpolated content is then [deep-merged](/docs/merging) or written to the runtime directory.
 
 If a variable isn't set, a warning is logged and the placeholder is left as it is. An empty variable is replaced with an
 empty string.

@@ -6,32 +6,33 @@
     "build": "next build",
     "dev": "next dev",
     "start": "serve out",
-    "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
-    "postinstall": "fumadocs-mdx",
+    "types:check": "next typegen && tsc --noEmit",
+    "test:links": "static-link-sentinel out ${NEXT_PUBLIC_BASE_PATH:+--base-path $NEXT_PUBLIC_BASE_PATH} --trailing-slash always --fail-on warn --no-cache",
     "test": "oxlint && oxfmt --check && tsc --noEmit"
   },
   "dependencies": {
-    "@orama/orama": "^3.1.18",
-    "fumadocs-core": "16.7.10",
-    "fumadocs-mdx": "14.2.11",
-    "fumadocs-ui": "16.7.10",
-    "lucide-react": "^1.7.0",
-    "next": "16.2.2",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "tailwind-merge": "^3.5.0"
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "16.0.1",
+    "fumadocs-ui": "16.20.1",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.2.2",
-    "@types/mdx": "^2.0.13",
-    "@types/node": "^25.5.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "oxfmt": "^0.44.0",
-    "oxlint": "^1.57.0",
-    "postcss": "^8.5.8",
-    "serve": "^14.2.6",
-    "tailwindcss": "^4.2.2",
-    "typescript": "^6.0.2"
-  }
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "postcss": "^8.5.34",
+    "serve": "^14.2.8",
+    "static-link-sentinel": "1.1.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "pnpm@12.18.0"
 }

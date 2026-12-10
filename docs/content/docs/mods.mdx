@@ -3,8 +3,8 @@ title: Mods
 description: Downloading and managing mods for Fabric and NeoForge
 ---
 
-The mod loaders [Fabric](../platforms/fabric) and [NeoForge](../platforms/neoforge) load mods instead of plugins. You
-list them in the `MODS` variable, which works like [`PLUGINS`](../plugins): one mod per line, in the format
+The mod loaders [Fabric](/docs/platforms/fabric) and [NeoForge](/docs/platforms/neoforge) load mods instead of plugins.
+You list them in the `MODS` variable, which works like [`PLUGINS`](/docs/plugins): one mod per line, in the format
 `provider:identifier[params]@version`.
 
 ```yaml
@@ -20,14 +20,14 @@ Mods are installed into `mods/`, and removing a line deletes the mod again.
 
 ## Providers
 
-Mods come from these providers, with the same [format and version aliases](../providers) as plugins:
+Mods come from these providers, with the same [format and version aliases](/docs/providers) as plugins:
 
-- [**Modrinth**](../providers/modrinth): the versions for your loader and Minecraft version.
-- [**CurseForge**](../providers/curseforge): the files for your loader and Minecraft version. Requires an API key.
-- [**GitHub Releases**](../providers/github) and [**Direct URLs**](../providers/url): downloaded as they are.
+- [**Modrinth**](/docs/providers/modrinth): the versions for your loader and Minecraft version.
+- [**CurseForge**](/docs/providers/curseforge): the files for your loader and Minecraft version. Requires an API key.
+- [**GitHub Releases**](/docs/providers/github) and [**Direct URLs**](/docs/providers/url): downloaded as they are.
 
 Like for plugins, dependencies are not installed automatically, but the orchestrator
-[warns about missing ones](../providers#dependencies).
+[warns about missing ones](/docs/providers#dependencies).
 
 ## Client-Only Mods
 
@@ -36,6 +36,6 @@ the server. Append `!` to the version (e.g. `modrinth:sodium@latest!`) to instal
 
 ## Updates
 
-[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates mods, and
-[`DOWNLOADS_UPDATE_STRATEGY`](../providers#update-strategies) decides whether they are updated on startup. Updated mods
-are loaded on the next restart.
+[`mc-orchestrator update`](/docs/scripts#mc-orchestrator-update) updates mods, and
+[`DOWNLOADS_UPDATE_STRATEGY`](/docs/providers#update-strategies) decides whether they are updated on startup. Updated
+mods are loaded on the next restart.

@@ -5,7 +5,7 @@ description: Downloading and managing datapacks for the world
 
 Datapacks change recipes, loot, world generation or game mechanics without any plugin or mod loader, so they work on
 every server with a world, Vanilla included. You list them in the `DATAPACKS` variable, which works like
-[`PLUGINS`](../plugins): one datapack per line, in the format `provider:identifier[params]@version`.
+[`PLUGINS`](/docs/plugins): one datapack per line, in the format `provider:identifier[params]@version`.
 
 ```yaml
 environment:
@@ -16,7 +16,7 @@ environment:
 ```
 
 Datapacks are installed into the `datapacks/` folder of the world that `level-name` names, `world/datapacks/` by
-default. An imported [`WORLD`](../environment) gets them too. Removing a line deletes the datapack again.
+default. An imported [`WORLD`](/docs/environment) gets them too. Removing a line deletes the datapack again.
 
 <Callout title="Note" type="info">
   When you change `level-name`, the datapacks are installed into the new world. The old world keeps its copies.
@@ -24,16 +24,16 @@ default. An imported [`WORLD`](../environment) gets them too. Removing a line de
 
 ## Providers
 
-Datapacks come from these providers, with the same [format and version aliases](../providers) as plugins:
+Datapacks come from these providers, with the same [format and version aliases](/docs/providers) as plugins:
 
-- [**Modrinth**](../providers/modrinth): the datapack builds for your Minecraft version. For projects that are also a
+- [**Modrinth**](/docs/providers/modrinth): the datapack builds for your Minecraft version. For projects that are also a
   plugin or mod, like Veinminer, you get the datapack.
-- [**CurseForge**](../providers/curseforge): the files for your Minecraft version. Requires an API key.
-- [**GitHub Releases**](../providers/github): the release's `.zip` asset. Use `[regex=...]` if there are several.
-- [**Direct URLs**](../providers/url): downloaded as they are.
+- [**CurseForge**](/docs/providers/curseforge): the files for your Minecraft version. Requires an API key.
+- [**GitHub Releases**](/docs/providers/github): the release's `.zip` asset. Use `[regex=...]` if there are several.
+- [**Direct URLs**](/docs/providers/url): downloaded as they are.
 
 ## Updates
 
-[`mc-orchestrator update`](../scripts#mc-orchestrator-update) updates datapacks, and
-[`DOWNLOADS_UPDATE_STRATEGY`](../providers#update-strategies) decides whether they are updated on startup. Updated
+[`mc-orchestrator update`](/docs/scripts#mc-orchestrator-update) updates datapacks, and
+[`DOWNLOADS_UPDATE_STRATEGY`](/docs/providers#update-strategies) decides whether they are updated on startup. Updated
 datapacks are loaded on the next restart.

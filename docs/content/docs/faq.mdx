@@ -8,12 +8,12 @@ description: Frequently asked questions about the Minecraft Server Orchestrator
 Configuring your server is handled primarily through environment variables and configuration templates.
 
 - **Templates:** You can provide base configuration files that the orchestrator will process and populate with your
-  environment variables. [Learn more about Templates](../templates).
+  environment variables. [Learn more about Templates](/docs/templates).
 - **Environment Variables:** Primary control for core settings (memory, version, etc.),
-  [shortcuts](../environment#server-properties-shortcuts) for common `server.properties` settings, and dynamic
-  [Variable Interpolation](../interpolation) in your configs. [See all variables](../environment).
+  [shortcuts](/docs/environment#server-properties-shortcuts) for common `server.properties` settings, and dynamic
+  [Variable Interpolation](/docs/interpolation) in your configs. [See all variables](/docs/environment).
 - **Config Injection:** You can also write or override single values in configuration files straight from your
-  `docker-compose.yml` with `CONFIG_PATHS`. [Learn more about Configuration Injection](../config).
+  `docker-compose.yml` with `CONFIG_PATHS`. [Learn more about Configuration Injection](/docs/config).
 
 **Our Mantra:** The philosophy is **"Configuration as Code"**. Instead of manually editing files inside a running
 container, you define your desired state in your `docker-compose.yml` or template files. This makes your server
@@ -26,10 +26,10 @@ images" and "complex management panels".
 
 - **vs. [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server):** The standard `itzg` image is amazing
   and supports almost everything. However, it relies heavily on a massive list of environment variables for every single
-  config change. Apart from a few [shortcuts](../environment#server-properties-shortcuts) for the most common settings,
-  our orchestrator focuses on **Template Merging**, allowing you to keep your actual `.yml`, `.properties`, or `.conf`
-  files as the source of truth, while still using environment variables for dynamic injection. Use this project if you
-  prefer "Configuration as Code" over "Environment Variable overload".
+  config change. Apart from a few [shortcuts](/docs/environment#server-properties-shortcuts) for the most common
+  settings, our orchestrator focuses on **Template Merging**, allowing you to keep your actual `.yml`, `.properties`, or
+  `.conf` files as the source of truth, while still using environment variables for dynamic injection. Use this project
+  if you prefer "Configuration as Code" over "Environment Variable overload".
 - **vs. [CloudNet](https://github.com/CloudNetService/CloudNet):** CloudNet is a distributed cloud system for massive
   networks with dynamic scaling. Our solution is much simpler and "closer to the metal" (Docker). If you don't need a
   central controller to dynamically spin up/down servers and just want a reproducible static setup, this orchestrator is
@@ -54,14 +54,14 @@ It might seem like extra work at first, but it is a lifesaver for long-term proj
 
 <Callout type="info" title="Note on Secrets">
   Do not check sensitive information (like API keys, database passwords, or RCON passwords) into your templates.
-  Instead, use [environment variables](../interpolation) which the orchestrator will automatically inject into your
+  Instead, use [environment variables](/docs/interpolation) which the orchestrator will automatically inject into your
   configs during the preparation phase.
 </Callout>
 
 ## What can I do if my wanted platform is not supported?
 
-If it runs from a single server JAR, use [`TYPE=CUSTOM`](../platforms/custom) with a URL or a file. Plugins, datapacks,
-RCON and config templates work as for the other servers.
+If it runs from a single server JAR, use [`TYPE=CUSTOM`](/docs/platforms/custom) with a URL or a file. Plugins,
+datapacks, RCON and config templates work as for the other servers.
 
 If your platform needs more than a single JAR, we recommend using the excellent
 [itzg/minecraft-server](https://github.com/itzg/docker-minecraft-server) image. It supports a massive range of legacy
@@ -87,4 +87,4 @@ Running as a non-root user is a security best practice that prevents a compromis
 gaining root access to your host system.
 
 If your files should belong to a different user, run the container with that UID and GID instead. See
-[Running as a Different User](../docker#running-as-a-different-user).
+[Running as a Different User](/docs/docker#running-as-a-different-user).

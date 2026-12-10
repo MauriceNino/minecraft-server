@@ -50,21 +50,21 @@ The orchestrator will first copy and merge everything inside `shared-base`, and 
 `creative-overrides` is ignored. A template that doesn't exist is skipped with a warning.
 
 Templates are applied on every start, before plugins, mods and datapacks are installed, and again with
-[`mc-orchestrator reapply`](../scripts#mc-orchestrator-reapply).
+[`mc-orchestrator reapply`](/docs/scripts#mc-orchestrator-reapply).
 
 <Callout title="Variable Interpolation" type="info">
   You can use `$[VARIABLE_NAME]` placeholders in any of your template files. The orchestrator automatically intercepts
   and replaces these with actual runtime environment variable values before any merge logic applies. Read more in the
-  [Variable Interpolation](../interpolation) guide.
+  [Variable Interpolation](/docs/interpolation) guide.
 </Callout>
 
 ## How Templates Apply
 
 Two mechanisms control what happens to each file:
 
-- **[Directory & File Sigils](../sigils)**: Prefix file or folder names with a sigil (e.g. `!replace:config.json` or
+- **[Directory & File Sigils](/docs/sigils)**: Prefix file or folder names with a sigil (e.g. `!replace:config.json` or
   `!delete:old-plugin.jar`) to replace, force-create or delete instead of merging.
-- **[Deep Merging](../merging)**: If a config file exists in both the template and the runtime directory, the two are
+- **[Deep Merging](/docs/merging)**: If a config file exists in both the template and the runtime directory, the two are
   deep-merged (YAML, JSON, TOML, HOCON and Properties). Other files are overwritten.
 
 <Callout title="Important" type="warn">
@@ -72,4 +72,4 @@ Two mechanisms control what happens to each file:
   files the server or a plugin has already created. Use `!force:` to create it.
 </Callout>
 
-Binary files (e.g. JARs or images) are copied as they are, without [variable interpolation](../interpolation).
+Binary files (e.g. JARs or images) are copied as they are, without [variable interpolation](/docs/interpolation).

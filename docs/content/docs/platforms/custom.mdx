@@ -17,7 +17,7 @@ environment:
 ```
 
 - **`CUSTOM_JAR`** (required): The server JAR, either an `http(s)://` URL or a path inside the container.
-  - A **URL** is checked on every start with a `HEAD` request, like [`url:` plugins](../../providers/url). It is
+  - A **URL** is checked on every start with a `HEAD` request, like [`url:` plugins](/docs/providers/url). It is
     downloaded again when the URL changes, or when the server reports a new `Last-Modified` or `ETag` for it, so a
     "latest" link picks up new builds. If the server sends neither header, a new JAR behind the same URL is not picked
     up: change the URL (for example add `?v=2`) or delete the JAR in the runtime directory to download it again. If the
@@ -27,21 +27,21 @@ environment:
 - **`VERSION`**: The Minecraft version the JAR is for. It is only used to check plugins and the Java version against.
   With `latest` (the default), these checks are skipped.
 - **`CUSTOM_PLUGINS_DIR`** / **`CUSTOM_MODS_DIR`**: If your JAR loads plugins or mods from another folder. See
-  [Server Software](../../environment#server-software).
+  [Server Software](/docs/environment#server-software).
 - **`MEMORY`**: Defines the heap size (e.g., `2G`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 `BUILD` is not used with `TYPE=CUSTOM`.
 
 ## Plugins, Mods & Datapacks
 
-Plugins from [`PLUGINS`](../../plugins) are treated as Bukkit plugins: Modrinth plugins are matched against the `paper`,
+Plugins from [`PLUGINS`](/docs/plugins) are treated as Bukkit plugins: Modrinth plugins are matched against the `paper`,
 `spigot` and `bukkit` loaders, Hangar plugins against `PAPER`. If your JAR isn't Bukkit-based, leave `PLUGINS` empty.
-Datapacks from [`DATAPACKS`](../../datapacks) are installed into the world.
+Datapacks from [`DATAPACKS`](/docs/datapacks) are installed into the world.
 
 If your JAR loads mods, for example a Quilt server launcher or a hybrid like Arclight that loads plugins and mods, list
-them in [`MODS`](../../mods). The orchestrator can't tell which mod loader the JAR runs, so Modrinth and CurseForge mods
+them in [`MODS`](/docs/mods). The orchestrator can't tell which mod loader the JAR runs, so Modrinth and CurseForge mods
 need it in the `platform` parameter:
 
 ```yaml

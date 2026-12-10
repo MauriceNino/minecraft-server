@@ -23,14 +23,14 @@ environment:
   `experimental` for the newest loader.
 - **`MEMORY`**: Defines the heap size (e.g., `2G`, `512M`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 The orchestrator downloads Fabric's server launcher from the [Fabric Meta API](https://meta.fabricmc.net). On its first
 start, the launcher downloads the Minecraft server and its libraries.
 
 ## Mods & Datapacks
 
-Fabric loads mods instead of plugins, listed in [`MODS`](../../mods). Datapacks from [`DATAPACKS`](../../datapacks) are
+Fabric loads mods instead of plugins, listed in [`MODS`](/docs/mods). Datapacks from [`DATAPACKS`](/docs/datapacks) are
 installed into the world.
 
 <Callout title="Hint" type="info">

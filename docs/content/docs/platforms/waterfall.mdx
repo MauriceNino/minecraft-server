@@ -4,8 +4,8 @@ description: A high-performance BungeeCord fork
 ---
 
 <Callout type="warning">
-  PaperMC has ended development of Waterfall. It still works, but for new networks use [Velocity](../velocity), or
-  [BungeeCord](../bungeecord) if you need BungeeCord plugins.
+  PaperMC has ended development of Waterfall. It still works, but for new networks use
+  [Velocity](/docs/platforms/velocity), or [BungeeCord](/docs/platforms/bungeecord) if you need BungeeCord plugins.
 </Callout>
 
 **Waterfall** is a fork of BungeeCord, the popular Minecraft proxy. It is designed for performance and stability while
@@ -25,17 +25,17 @@ environment:
   alpha builds.
 - **`MEMORY`**: Defines the heap size (e.g., `2G`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 The orchestrator resolves builds via the [PaperMC API](https://fill.papermc.io/v3/projects/waterfall).
 
 ## Plugins
 
-Waterfall runs BungeeCord plugins, listed in [`PLUGINS`](../../plugins). Modrinth plugins are matched against the
+Waterfall runs BungeeCord plugins, listed in [`PLUGINS`](/docs/plugins). Modrinth plugins are matched against the
 `waterfall` and `bungeecord` loaders, Hangar plugins against `WATERFALL`. Spiget and CurseForge only host server
 plugins, so they don't work here. Proxies have no world, so `DATAPACKS` and the management protocol don't apply.
 
 ## RCON
 
 Waterfall has no built-in RCON, so the orchestrator installs the [bungee-rcon](https://github.com/orblazer/bungee-rcon)
-plugin and configures its port and password. See [RCON Variables](../../environment#rcon-variables).
+plugin and configures its port and password. See [RCON Variables](/docs/environment#rcon-variables).

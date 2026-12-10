@@ -4,8 +4,8 @@ description: Overview of supported Minecraft server and proxy platforms
 ---
 
 `MauriceNino/minecraft-server` downloads, updates and starts your server software. It verifies downloads against the
-checksums the platform publishes, starts Java servers with tuned [JVM flags](../environment#jvm-options) and warns when
-the image's Java version doesn't fit your Minecraft version.
+checksums the platform publishes, starts Java servers with tuned [JVM flags](/docs/environment#jvm-options) and warns
+when the image's Java version doesn't fit your Minecraft version.
 
 ## Supported Platforms
 
@@ -13,23 +13,26 @@ You can control which software runs via the `TYPE` environment variable.
 
 ### Game Servers
 
-- [**PAPER**](paper): High-performance Spigot fork. Recommended for most plugin-based servers.
-- [**PURPUR**](purpur): High-performance Paper fork with additional configurability and features.
-- [**FOLIA**](folia): Regionized multithreading Paper fork for massive player counts.
-- [**VANILLA**](vanilla): The official server software from Mojang. Reliable and pure, but lacks plugin support.
-- [**SPIGOT**](spigot): The most popular plugin-compatible fork of CraftBukkit.
-- [**BUKKIT**](bukkit): The classic CraftBukkit server software.
-- [**FABRIC**](fabric): Lightweight mod loader with fast updates to new Minecraft versions. Loads [mods](../mods).
-- [**NEOFORGE**](neoforge): Mod loader for large mods and modpacks, the successor of Forge. Loads [mods](../mods).
-- [**PUMPKIN**](pumpkin): High-performance Rust-based server with native plugin support.
-- [**CUSTOM**](custom): Any other server JAR, from a URL or a file.
+- [**PAPER**](/docs/platforms/paper): High-performance Spigot fork. Recommended for most plugin-based servers.
+- [**PURPUR**](/docs/platforms/purpur): High-performance Paper fork with additional configurability and features.
+- [**FOLIA**](/docs/platforms/folia): Regionized multithreading Paper fork for massive player counts.
+- [**VANILLA**](/docs/platforms/vanilla): The official server software from Mojang. Reliable and pure, but lacks plugin
+  support.
+- [**SPIGOT**](/docs/platforms/spigot): The most popular plugin-compatible fork of CraftBukkit.
+- [**BUKKIT**](/docs/platforms/bukkit): The classic CraftBukkit server software.
+- [**FABRIC**](/docs/platforms/fabric): Lightweight mod loader with fast updates to new Minecraft versions. Loads
+  [mods](/docs/mods).
+- [**NEOFORGE**](/docs/platforms/neoforge): Mod loader for large mods and modpacks, the successor of Forge. Loads
+  [mods](/docs/mods).
+- [**PUMPKIN**](/docs/platforms/pumpkin): High-performance Rust-based server with native plugin support.
+- [**CUSTOM**](/docs/platforms/custom): Any other server JAR, from a URL or a file.
 
 ### Proxies
 
-- [**VELOCITY**](velocity): The next-generation proxy for maximum performance and stability.
-- [**WATERFALL**](waterfall): A high-performance fork of BungeeCord, compatible with Bungee plugins. End of life
-  upstream.
-- [**BUNGEECORD**](bungeecord): The original proxy from SpigotMC.
+- [**VELOCITY**](/docs/platforms/velocity): The next-generation proxy for maximum performance and stability.
+- [**WATERFALL**](/docs/platforms/waterfall): A high-performance fork of BungeeCord, compatible with Bungee plugins. End
+  of life upstream.
+- [**BUNGEECORD**](/docs/platforms/bungeecord): The original proxy from SpigotMC.
 
 ## Version Resolution
 
@@ -67,7 +70,7 @@ long as it matches your `VERSION` and `BUILD`.
 | Pumpkin                         | ✓       |      |           |            | ✓                   |
 | Velocity, Waterfall, BungeeCord | ✓       |      |           | Via plugin |                     |
 
-[Plugins](../plugins), [mods](../mods) and [datapacks](../datapacks) each have their own variable. RCON and the
-management protocol are enabled automatically, see the [RCON](../environment#rcon-variables) and
-[management protocol](../environment#management-protocol-variables) variables. The management protocol needs Minecraft
-1.21.9 or newer.
+[Plugins](/docs/plugins), [mods](/docs/mods) and [datapacks](/docs/datapacks) each have their own variable. RCON and the
+management protocol are enabled automatically, see the [RCON](/docs/environment#rcon-variables) and
+[management protocol](/docs/environment#management-protocol-variables) variables. The management protocol needs
+Minecraft 1.21.9 or newer.

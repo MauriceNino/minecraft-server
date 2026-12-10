@@ -10,13 +10,13 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
 - **`TYPE`**
   - **Description:** The platform software to run: `PAPER`, `PURPUR`, `FOLIA`, `VANILLA`, `SPIGOT`, `BUKKIT`, `FABRIC`,
     `NEOFORGE`, `PUMPKIN`, `CUSTOM`, `VELOCITY`, `WATERFALL` or `BUNGEECORD`. This determines which variables (like
-    `VERSION` or `MEMORY`) are available and how they behave. See [Server Platforms](../platforms) for details.
+    `VERSION` or `MEMORY`) are available and how they behave. See [Server Platforms](/docs/platforms) for details.
   - **Default:** `PAPER`
 
 - **`VERSION`**
   - **Description:** The Minecraft (or proxy) version, e.g. `1.21.4`. `latest` (alias `stable`) picks the newest stable
     version, `experimental` (alias `beta`) also allows snapshots and pre-releases where the platform has them. See
-    [Version Resolution](../platforms#version-resolution).
+    [Version Resolution](/docs/platforms#version-resolution).
   - **Default:** `latest`
 
 - **`BUILD`**
@@ -27,12 +27,12 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
 
 - **`CUSTOM_JAR`**
   - **Description:** The server JAR for `TYPE=CUSTOM`, as a URL or a path inside the container. Required with
-    `TYPE=CUSTOM`, ignored otherwise. See [Custom JAR](../platforms/custom).
+    `TYPE=CUSTOM`, ignored otherwise. See [Custom JAR](/docs/platforms/custom).
   - **Default:** unset
 
 - **`CUSTOM_PLUGINS_DIR`** / **`CUSTOM_MODS_DIR`**
   - **Description:** Where `PLUGINS` and `MODS` are installed, relative to the runtime directory, for servers that load
-    them from another folder, mostly [custom JARs](../platforms/custom). Paths outside the runtime directory are
+    them from another folder, mostly [custom JARs](/docs/platforms/custom). Paths outside the runtime directory are
     rejected. Files in the previous folder are not removed when you change it.
   - **Default:** `plugins` and `mods`
 
@@ -45,16 +45,16 @@ Boolean variables accept `true`, `1` or `yes` (any case); everything else counts
 
 These have their own pages:
 
-- **`PLUGINS`**: The plugins to install, one per line. See [Plugins](../plugins).
-- **`MODS`**: The mods to install on Fabric and NeoForge, one per line. See [Mods](../mods).
-- **`DATAPACKS`**: The datapacks to install into the world, one per line. See [Datapacks](../datapacks).
-- **`APPLIED_TEMPLATES`**: The template folders to apply, one per line. See [Templates](../templates).
+- **`PLUGINS`**: The plugins to install, one per line. See [Plugins](/docs/plugins).
+- **`MODS`**: The mods to install on Fabric and NeoForge, one per line. See [Mods](/docs/mods).
+- **`DATAPACKS`**: The datapacks to install into the world, one per line. See [Datapacks](/docs/datapacks).
+- **`APPLIED_TEMPLATES`**: The template folders to apply, one per line. See [Templates](/docs/templates).
 - **`CONFIG_PATHS`** and **`CONFIG_<key>`**: Config files written from environment variables. See
-  [Configuration Injection](../config).
+  [Configuration Injection](/docs/config).
 
 - **`DOWNLOADS_UPDATE_STRATEGY`**
   - **Description:** Controls how the orchestrator updates plugins, mods and datapacks on startup. See
-    [Update Strategies](../providers#update-strategies).
+    [Update Strategies](/docs/providers#update-strategies).
   - **Options:**
     - `manual`: Installs new entries and removes deleted ones, but never updates installed ones.
     - `auto`: (Default) Downloads updates and removes deleted entries; continues on download failure.
@@ -116,7 +116,7 @@ environment:
 ## Server Properties Shortcuts
 
 A few `server.properties` settings that almost every server changes have their own variable. They only apply to Java
-servers (not to proxies). Everything else goes through [`CONFIG_PATHS`](../config) or [templates](../templates).
+servers (not to proxies). Everything else goes through [`CONFIG_PATHS`](/docs/config) or [templates](/docs/templates).
 
 | Variable              | Property              | Example                |
 | --------------------- | --------------------- | ---------------------- |
@@ -145,7 +145,7 @@ branded one (`§7powered by §fMauriceNino/minecraft-server`). An existing `serv
 `ONLINE_MODE` and `PVP` take `true` or `false`, `MAX_PLAYERS`, `VIEW_DISTANCE`, `SIMULATION_DISTANCE` and `SERVER_PORT`
 a whole number; other values stop the start with an error.
 
-Proxies keep their own MOTD, set it in their config file with [templates](../templates).
+Proxies keep their own MOTD, set it in their config file with [templates](/docs/templates).
 
 ## Server Icon
 
@@ -204,17 +204,17 @@ The tokens are only sent to the API they belong to, not to the hosts the files a
 - **`GITHUB_TOKEN`**
   - **Description:** A GitHub Personal Access Token, used for `github:` entries in `PLUGINS`, `MODS` and `DATAPACKS`. It
     raises the GitHub API rate limit from 60 to 5,000 requests per hour. See
-    [GitHub](../providers/github#rate-limiting--authentication).
+    [GitHub](/docs/providers/github#rate-limiting--authentication).
   - **Default:** unset (unauthenticated requests)
 
 - **`CURSEFORGE_API_KEY`**
   - **Description:** The API key for the CurseForge API. Required for `curseforge:` entries. See
-    [CurseForge](../providers/curseforge).
+    [CurseForge](/docs/providers/curseforge).
   - **Default:** unset
 
 - **`PUMPKIN_MARKET_TOKEN`**
   - **Description:** A Pumpkin Market API key (`pmk_...`) with the "Download Plugins" scope, for paid `pumpkin:` plugins
-    your account owns. Free plugins don't need it. See [Pumpkin Market plugins](../providers/pumpkin#paid-plugins).
+    your account owns. Free plugins don't need it. See [Pumpkin Market plugins](/docs/providers/pumpkin#paid-plugins).
   - **Default:** unset
 
 ## RCON Variables
@@ -236,7 +236,7 @@ If RCON is enabled, the orchestrator automatically configures the server files t
     inside the container without you knowing the password.
 
 - **`RCON_HOST`**
-  - **Description:** Only read by [`mc-rcon`](../scripts#mc-rcon): the host it connects to.
+  - **Description:** Only read by [`mc-rcon`](/docs/scripts#mc-rcon): the host it connects to.
   - **Default:** `127.0.0.1`
 
 <Callout title="Security" type="warn">
@@ -247,7 +247,7 @@ If RCON is enabled, the orchestrator automatically configures the server files t
 ## Management Protocol Variables
 
 The [Minecraft Server Management Protocol](https://minecraft.wiki/w/Minecraft_Server_Management_Protocol) (MSMP) is a
-JSON-RPC API over WebSocket that servers offer since Minecraft 1.21.9, used by [`mc-msmp`](../scripts#mc-msmp). The
+JSON-RPC API over WebSocket that servers offer since Minecraft 1.21.9, used by [`mc-msmp`](/docs/scripts#mc-msmp). The
 orchestrator enables it in `server.properties` alongside RCON, listening on all interfaces without TLS. Older servers
 ignore these settings, and proxies don't support the protocol.
 
@@ -266,11 +266,11 @@ ignore these settings, and proxies don't support the protocol.
     container without you knowing the secret.
 
 - **`MSMP_HOST`**
-  - **Description:** Only read by [`mc-msmp`](../scripts#mc-msmp): the host it connects to.
+  - **Description:** Only read by [`mc-msmp`](/docs/scripts#mc-msmp): the host it connects to.
   - **Default:** `127.0.0.1`
 
 - **`MSMP_TLS`**
-  - **Description:** Only read by [`mc-msmp`](../scripts#mc-msmp): connect with TLS (`wss://`), for a server you
+  - **Description:** Only read by [`mc-msmp`](/docs/scripts#mc-msmp): connect with TLS (`wss://`), for a server you
     configured with a keystore yourself.
   - **Default:** `false`
 

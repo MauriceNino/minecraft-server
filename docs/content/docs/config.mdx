@@ -39,8 +39,8 @@ environment:
 - Lines whose `CONFIG_<key>` is unset or empty are skipped. `!delete:` lines don't need a `CONFIG_<key>`; they delete a
   single file, not a directory.
 - Paths are case-sensitive: Bukkit plugins usually use their name as folder (`plugins/LuckPerms`).
-- `CONFIG_PATHS` is applied after [templates](../templates) and the
-  [`server.properties` shortcuts](../environment#server-properties-shortcuts), so it wins over both.
+- `CONFIG_PATHS` is applied after [templates](/docs/templates) and the
+  [`server.properties` shortcuts](/docs/environment#server-properties-shortcuts), so it wins over both.
 
 <Callout title="Important" type="warn">
   Without a sigil, the content is merged into the file if it exists, and **skipped** if it doesn't. `server.properties`
@@ -50,15 +50,15 @@ environment:
 <Callout title="Variable Interpolation" type="info">
   You can use `$[VARIABLE_NAME]` placeholders inside your injected config values. The orchestrator automatically
   intercepts and replaces these with actual runtime environment variable values before any merge logic applies. Read
-  more in the [Variable Interpolation](../interpolation) guide.
+  more in the [Variable Interpolation](/docs/interpolation) guide.
 </Callout>
 
 ### Complex Injections
 
-Injections are applied the same way as files in [templates](../templates):
+Injections are applied the same way as files in [templates](/docs/templates):
 
-- **[Lifecycle Sigils](../sigils)**: Prefix keys with `!force:`, `!replace:` or `!delete:` to create, overwrite or
+- **[Lifecycle Sigils](/docs/sigils)**: Prefix keys with `!force:`, `!replace:` or `!delete:` to create, overwrite or
   delete the target file.
-- **[Deep Merging](../merging)**: Rather than replacing an entire `.yml` or `.json` file, the content is deep-merged
+- **[Deep Merging](/docs/merging)**: Rather than replacing an entire `.yml` or `.json` file, the content is deep-merged
   into the existing file. Key sigils like `!replace:key` or `!delete:key` work inside the content as well. Files in
   other formats are overwritten.

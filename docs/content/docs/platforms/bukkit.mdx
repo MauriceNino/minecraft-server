@@ -19,18 +19,18 @@ environment:
   `BUILD` is not used.
 - **`MEMORY`**: Defines the heap size (e.g., `1G`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 <Callout title="Best effort" type="warn">
   Spigot and CraftBukkit don't publish server JARs. The orchestrator downloads them from getbukkit.org, an unofficial
-  third-party mirror without checksums, so downloads can break when the site changes. Prefer [Paper](../paper) if your
-  plugins support it.
+  third-party mirror without checksums, so downloads can break when the site changes. Prefer
+  [Paper](/docs/platforms/paper) if your plugins support it.
 </Callout>
 
 ## Plugins & Datapacks
 
-Bukkit loads Bukkit plugins, listed in [`PLUGINS`](../../plugins). Modrinth plugins are matched against the `bukkit`
+Bukkit loads Bukkit plugins, listed in [`PLUGINS`](/docs/plugins). Modrinth plugins are matched against the `bukkit`
 loader. Hangar has no Spigot or Bukkit platform, so Hangar plugins need `[platform=paper]`, see
-[Hangar](../../providers/hangar#platform-mapping).
+[Hangar](/docs/providers/hangar#platform-mapping).
 
-Datapacks from [`DATAPACKS`](../../datapacks) are installed into the world.
+Datapacks from [`DATAPACKS`](/docs/datapacks) are installed into the world.

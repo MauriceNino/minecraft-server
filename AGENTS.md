@@ -2,7 +2,7 @@
 
 Setup, checks and the project layout are in [CONTRIBUTING.md](CONTRIBUTING.md). Before committing, run
 `uv run ruff format .`, `uv run ruff check .`, `uv run pyright` and `uv run pytest`, and for docs changes
-`npm run test` in `docs/`.
+`pnpm test` in `docs/`, and after changing links or pages `pnpm build && pnpm test:links` too.
 
 ## Commits
 
@@ -31,10 +31,14 @@ listed (navigation, the platform overview table, `environment.mdx`).
 - Keep the server builder (`docs/src/components/server-builder.tsx`, `docs/src/components/server-versions.ts`) in sync
   with the program: when a change adds, renames, removes or changes the default of an environment variable, a platform
   or a backup option, update the builder in the same commit.
+- Link to other pages with absolute paths like `/docs/environment#api-tokens`, never relative ones like `../environment`:
+  a relative link resolves against the URL, so it breaks without the trailing slash (`/docs/plugins` vs
+  `/docs/plugins/`), for example on the dev server. `pnpm test:links` (static-link-sentinel) fails on relative links and
+  checks every link, asset and anchor of the built site, and CI runs it before deploying.
 - American English (`color`, not `colour`).
 - Hints and warnings are Fumadocs `<Callout>` components, not GitHub-style `> [!TIP]` blocks, which render as raw
   text.
-- Markdown is wrapped at 120 characters by oxfmt: run `npx oxfmt` in `docs/` on the files you touched.
+- Markdown is wrapped at 120 characters by oxfmt: run `pnpm exec oxfmt` in `docs/` on the files you touched.
 
 ## Examples
 

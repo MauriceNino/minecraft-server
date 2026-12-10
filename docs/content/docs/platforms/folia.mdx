@@ -24,7 +24,7 @@ environment:
   allows beta and alpha builds.
 - **`MEMORY`**: Defines the heap size (e.g., `4G`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 The orchestrator automatically fetches the latest builds from the
 [PaperMC API](https://fill.papermc.io/v3/projects/folia).
@@ -32,6 +32,6 @@ The orchestrator automatically fetches the latest builds from the
 ## Plugins & Datapacks
 
 Folia's threading breaks most Paper plugins, so only plugins written for Folia are installed from
-[`PLUGINS`](../../plugins): Modrinth plugins need a `folia` build, and Hangar plugins need to support Folia. Append `!`
-to the version to install another plugin anyway. Datapacks from [`DATAPACKS`](../../datapacks) are installed into the
+[`PLUGINS`](/docs/plugins): Modrinth plugins need a `folia` build, and Hangar plugins need to support Folia. Append `!`
+to the version to install another plugin anyway. Datapacks from [`DATAPACKS`](/docs/datapacks) are installed into the
 world.

@@ -3,7 +3,7 @@ title: Pumpkin Market
 description: WebAssembly plugins for Pumpkin
 ---
 
-The [Pumpkin Market](https://market.pumpkinmc.org) hosts WebAssembly plugins for [Pumpkin](../../platforms/pumpkin).
+The [Pumpkin Market](https://market.pumpkinmc.org) hosts WebAssembly plugins for [Pumpkin](/docs/platforms/pumpkin).
 They are installed into `plugins/`, where Pumpkin loads them. Bukkit plugins from the other providers go to
 PatchBukkit's directory instead.
 
@@ -59,8 +59,8 @@ WARN Permission denied for plugin "perfmon", skipping loading.
 
 Removing `allow` doesn't revoke a grant that was written before. Use `allow=` (empty) to clear it, or edit
 `pumpkin.toml`. You can also grant permissions to all plugins with `allowed_permissions` in `[plugins]`, or turn off the
-confirmation with `ask_permission_confirmation = false`, via [templates](../../templates) or
-[`CONFIG_PATHS`](../../config).
+confirmation with `ask_permission_confirmation = false`, via [templates](/docs/templates) or
+[`CONFIG_PATHS`](/docs/config).
 
 ## Version Resolution
 
@@ -80,7 +80,7 @@ time of its last update.
 
 Paid plugins are downloaded with a market API key (`pmk_...`) of the account that owns them. Create one in the market
 settings with the "Download Plugins" scope and set it as `PUMPKIN_MARKET_TOKEN`. Free plugins don't need it. Like the
-other [API tokens](../../environment#api-tokens), it's only sent to the market.
+other [API tokens](/docs/environment#api-tokens), it's only sent to the market.
 
 ```yaml
 environment:

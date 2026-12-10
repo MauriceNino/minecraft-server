@@ -21,17 +21,17 @@ environment:
   alpha builds.
 - **`MEMORY`**: Defines the heap size (e.g., `2G`, `512M`). Default is `1G`.
 - **`JVM_FLAGS`** / **`JVM_EXTRA_FLAGS`**: Replace or extend the default JVM flags. See
-  [JVM Options](../../environment#jvm-options).
+  [JVM Options](/docs/environment#jvm-options).
 
 The orchestrator automatically injects proxy-specific optimized JVM flags and resolves builds via the
 [PaperMC API](https://fill.papermc.io/v3/projects/velocity).
 
 ## Plugins
 
-Velocity loads Velocity plugins, listed in [`PLUGINS`](../../plugins). Spiget and CurseForge only host server plugins,
+Velocity loads Velocity plugins, listed in [`PLUGINS`](/docs/plugins). Spiget and CurseForge only host server plugins,
 so they don't work here. Proxies have no world, so `DATAPACKS` and the management protocol don't apply.
 
 ## RCON
 
 Velocity has no built-in RCON, so the orchestrator installs the [Velocircon](https://github.com/code-lime/Velocircon)
-plugin and configures its port and password. See [RCON Variables](../../environment#rcon-variables).
+plugin and configures its port and password. See [RCON Variables](/docs/environment#rcon-variables).

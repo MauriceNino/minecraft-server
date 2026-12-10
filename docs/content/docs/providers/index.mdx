@@ -3,8 +3,8 @@ title: Providers
 description: Where plugins, mods and datapacks are downloaded from, and how they are kept up to date
 ---
 
-[`PLUGINS`](../plugins), [`MODS`](../mods) and [`DATAPACKS`](../datapacks) all list what to download in the same way.
-Everything is resolved and downloaded before your server starts.
+[`PLUGINS`](/docs/plugins), [`MODS`](/docs/mods) and [`DATAPACKS`](/docs/datapacks) all list what to download in the
+same way. Everything is resolved and downloaded before your server starts.
 
 ## Defining Entries
 
@@ -15,7 +15,7 @@ Each variable accepts a multiline string with one entry per line:
 - **Default:** empty, nothing is downloaded.
 
 The `provider:identifier` part is the entry's **lock key**, which identifies it in `server-lock.json` and in
-[`mc-orchestrator update --only`](../scripts#mc-orchestrator-update).
+[`mc-orchestrator update --only`](/docs/scripts#mc-orchestrator-update).
 
 ```yaml
 environment:
@@ -34,15 +34,15 @@ environment:
 
 Each provider handles version resolution and platform compatibility differently.
 
-| Provider                        | Plugins | Mods | Datapacks | Notes                                                 |
-| ------------------------------- | ------- | ---- | --------- | ----------------------------------------------------- |
-| [**Modrinth**](modrinth)        | ✓       | ✓    | ✓         | Filters by loader and Minecraft version. Recommended. |
-| [**Hangar**](hangar)            | ✓       |      |           | PaperMC's repository, for Paper, Velocity, Waterfall. |
-| [**SpigotMC (Spiget)**](spiget) | ✓       |      |           | SpigotMC resources by their ID.                       |
-| [**CurseForge**](curseforge)    | ✓       | ✓    | ✓         | Requires an API key.                                  |
-| [**GitHub Releases**](github)   | ✓       | ✓    | ✓         | The assets of a repository's releases.                |
-| [**Direct URLs**](url)          | ✓       | ✓    | ✓         | Any direct link.                                      |
-| [**Pumpkin Market**](pumpkin)   | ✓       |      |           | WebAssembly plugins for Pumpkin.                      |
+| Provider                                        | Plugins | Mods | Datapacks | Notes                                                 |
+| ----------------------------------------------- | ------- | ---- | --------- | ----------------------------------------------------- |
+| [**Modrinth**](/docs/providers/modrinth)        | ✓       | ✓    | ✓         | Filters by loader and Minecraft version. Recommended. |
+| [**Hangar**](/docs/providers/hangar)            | ✓       |      |           | PaperMC's repository, for Paper, Velocity, Waterfall. |
+| [**SpigotMC (Spiget)**](/docs/providers/spiget) | ✓       |      |           | SpigotMC resources by their ID.                       |
+| [**CurseForge**](/docs/providers/curseforge)    | ✓       | ✓    | ✓         | Requires an API key.                                  |
+| [**GitHub Releases**](/docs/providers/github)   | ✓       | ✓    | ✓         | The assets of a repository's releases.                |
+| [**Direct URLs**](/docs/providers/url)          | ✓       | ✓    | ✓         | Any direct link.                                      |
+| [**Pumpkin Market**](/docs/providers/pumpkin)   | ✓       |      |           | WebAssembly plugins for Pumpkin.                      |
 
 ## Version Aliases & Flags
 
@@ -65,10 +65,10 @@ PLUGINS: |
   github:EssentialsX/Essentials[regex=^EssentialsX-[0-9.]+\.jar$]@latest
 ```
 
-| Parameter  | Providers                                                                                                              | Purpose                                       |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `platform` | [Modrinth](modrinth#override-platform), [Hangar](hangar#override-platform), [CurseForge](curseforge#override-platform) | Use another platform than your `TYPE` maps to |
-| `regex`    | [GitHub](github#the-regex-parameter)                                                                                   | Pick the release asset to download            |
+| Parameter  | Providers                                                                                                                                                              | Purpose                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `platform` | [Modrinth](/docs/providers/modrinth#override-platform), [Hangar](/docs/providers/hangar#override-platform), [CurseForge](/docs/providers/curseforge#override-platform) | Use another platform than your `TYPE` maps to |
+| `regex`    | [GitHub](/docs/providers/github#the-regex-parameter)                                                                                                                   | Pick the release asset to download            |
 
 ## Caching & Removal
 
@@ -129,8 +129,8 @@ as errors.
 
 `DOWNLOADS_UPDATE_STRATEGY` controls how the orchestrator handles downloads and updates on startup.
 
-| Strategy | Behavior                                                                                                                                                                                                                                                       |
-| :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manual` | Checks for updates, **removes deleted entries** and **downloads new ones**, but **never updates to new versions**. Use this to see what's available without changing anything, then update with [`mc-orchestrator update`](../scripts#mc-orchestrator-update). |
-| `auto`   | **(Default)** Checks for updates, downloads them, and removes deleted entries. If a download fails, it logs an error but **continues starting the server** with the old version.                                                                               |
-| `force`  | Same as `auto`, but the orchestrator will **abort the startup** and fail if anything fails to download or resolve.                                                                                                                                             |
+| Strategy | Behavior                                                                                                                                                                                                                                                          |
+| :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `manual` | Checks for updates, **removes deleted entries** and **downloads new ones**, but **never updates to new versions**. Use this to see what's available without changing anything, then update with [`mc-orchestrator update`](/docs/scripts#mc-orchestrator-update). |
+| `auto`   | **(Default)** Checks for updates, downloads them, and removes deleted entries. If a download fails, it logs an error but **continues starting the server** with the old version.                                                                                  |
+| `force`  | Same as `auto`, but the orchestrator will **abort the startup** and fail if anything fails to download or resolve.                                                                                                                                                |

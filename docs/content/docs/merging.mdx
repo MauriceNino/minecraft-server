@@ -3,15 +3,15 @@ title: Deep Merging
 description: How different file extensions are deeply merged together
 ---
 
-When the orchestrator successfully intercepts a file (either via [Templates](../templates) or
-[Config Injection](../config)), and that file already exists in the runtime directory, the two are deep-merged according
-to the file extension.
+When the orchestrator successfully intercepts a file (either via [Templates](/docs/templates) or
+[Config Injection](/docs/config)), and that file already exists in the runtime directory, the two are deep-merged
+according to the file extension.
 
-Each payload also supports [Variable Interpolation](../interpolation) using the `$[VARIABLE_NAME]` syntax. This occurs
-before any merging logic hits the file!
+Each payload also supports [Variable Interpolation](/docs/interpolation) using the `$[VARIABLE_NAME]` syntax. This
+occurs before any merging logic hits the file!
 
 Comments in the existing file are kept for YAML, TOML and Properties. HOCON (`.conf`) and JSON files are rewritten
-without comments. You can also use key-level [sigils](../sigils) (`!replace:` and `!delete:`) directly within these
+without comments. You can also use key-level [sigils](/docs/sigils) (`!replace:` and `!delete:`) directly within these
 structured configuration files to bypass standard merging logic on specific dictionaries. `!force:` only exists for
 files, not for keys.
 

@@ -53,11 +53,11 @@ connections.
 
 ## Volumes & State
 
-Inside the container, everything lives in `/data` (set by [`DATA_DIR`](../environment#logging--paths)).
+Inside the container, everything lives in `/data` (set by [`DATA_DIR`](/docs/environment#logging--paths)).
 
 - `/data/runtime`: Where the server runs: worlds, configs, plugins, mods and `server-lock.json`. Mount it to persist
   data.
-- `/data/templates`: Where you mount your [templates](../templates). It can be read-only (`:ro`).
+- `/data/templates`: Where you mount your [templates](/docs/templates). It can be read-only (`:ro`).
 
 Both are declared as volumes, so without a mount Docker creates an anonymous volume for them.
 

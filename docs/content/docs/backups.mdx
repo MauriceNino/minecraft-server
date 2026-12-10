@@ -36,13 +36,13 @@ services:
         mc-rcon save-on
 ```
 
-- **`backup.paths`:** only the runtime directory is backed up, not your [templates](../templates), which you keep
+- **`backup.paths`:** only the runtime directory is backed up, not your [templates](/docs/templates), which you keep
   elsewhere.
 - **`backup.exclude`:** leaves out what the image downloads again on start: the server, plugin and mod jars, libraries,
   caches and logs. Plugin data and configs are kept. If you load plugins or mods from URLs that may go away, keep their
   jars with `!plugins/*.jar` or `!mods/*.jar` after `*.jar`.
-- **`backup.pre`:** turns off automatic saving and writes the worlds to disk through [`mc-rcon`](../scripts#mc-rcon), so
-  they don't change while they're read. Players keep playing.
+- **`backup.pre`:** turns off automatic saving and writes the worlds to disk through [`mc-rcon`](/docs/scripts#mc-rcon),
+  so they don't change while they're read. Players keep playing.
 - **`backup.post`:** turns saving back on. It also runs when the backup fails.
 
 Proxies have no worlds, so they need no hooks:
