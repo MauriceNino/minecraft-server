@@ -22,7 +22,7 @@ from orchestrator.constants import (
 )
 from orchestrator.fs_orchestrator import orchestrate_templates
 from orchestrator.healthcheck import check_health
-from orchestrator.icon import ICON_LOCK_KEY, apply_icon
+from orchestrator.icon import ICON_LOCK_KEY, apply_default_icon, apply_icon
 from orchestrator.lockfile import ServerLockfile, make_lock_key
 from orchestrator.logging import (
     console,
@@ -33,6 +33,7 @@ from orchestrator.logging import (
     setup_logging,
 )
 from orchestrator.merger import apply_config_overrides
+from orchestrator.motd import apply_default_motd
 from orchestrator.plugins import download_plugins
 from orchestrator.plugins.check import check_plugin_updates
 from orchestrator.plugins.pumpkin_market import apply_permission_grants, permission_grants
@@ -185,6 +186,7 @@ async def _async_main() -> None:
     if _has_config_changes(config):
         log_phase("Templates & Configs")
         _apply_templates_and_overrides(config)
+    apply_default_motd(config.runtime_dir, config.platform)
 
     # Datapacks go into the world, so they follow its import
     for kind in (ArtifactKind.PLUGIN, ArtifactKind.MOD):
@@ -205,6 +207,7 @@ async def _async_main() -> None:
     if config.icon is not None or ICON_LOCK_KEY in lockfile.extras:
         log_phase("Server Icon")
         await apply_icon(config.icon, config.runtime_dir, lockfile, config.api_tokens, config.platform)
+    apply_default_icon(config.runtime_dir, config.platform)
 
     # Pumpkin has no RCON
     if config.platform != PlatformType.PUMPKIN:

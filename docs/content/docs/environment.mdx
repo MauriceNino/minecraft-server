@@ -138,8 +138,14 @@ servers (not to proxies). Everything else goes through [`CONFIG_PATHS`](../confi
 </Callout>
 
 Non-ASCII characters like the `§` color codes are escaped, so they show up correctly on every server version. Unset or
-empty variables leave the property alone. `ONLINE_MODE` and `PVP` take `true` or `false`, `MAX_PLAYERS`,
-`VIEW_DISTANCE`, `SIMULATION_DISTANCE` and `SERVER_PORT` a whole number; other values stop the start with an error.
+empty variables leave the property alone, except for `MOTD`: a new server, one without a `server.properties` yet, gets a
+branded one (`§7powered by §fMauriceNino/minecraft-server`). An existing `server.properties` is never given a default
+`motd`, so one you set or removed stays that way. Pumpkin gets it the same way, in its `pumpkin.toml`.
+
+`ONLINE_MODE` and `PVP` take `true` or `false`, `MAX_PLAYERS`, `VIEW_DISTANCE`, `SIMULATION_DISTANCE` and `SERVER_PORT`
+a whole number; other values stop the start with an error.
+
+Proxies keep their own MOTD, set it in their config file with [templates](../templates).
 
 ## Server Icon
 
@@ -147,7 +153,8 @@ empty variables leave the property alone. `ONLINE_MODE` and `PVP` take `true` or
   - **Description:** The icon shown in the server list, as an `https://` URL or a path inside the container. Any common
     image format works (PNG, JPEG, WebP, GIF and others). It is converted to the 64×64 PNG Minecraft needs; non-square
     images are scaled to fit and padded with transparency, so they aren't distorted. Works on every platform.
-  - **Default:** unset
+  - **Default:** unset. Servers and proxies without a `server-icon.png` get this project's icon; an existing one is
+    never replaced.
 
 A URL is only downloaded again when it changes or when `server-icon.png` was deleted or modified, a file is converted
 again when its content changes.

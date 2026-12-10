@@ -18,6 +18,8 @@ from orchestrator.merger import merge_file_content
 ICON_FILENAME = "server-icon.png"
 ICON_LOCK_KEY = "server-icon"
 ICON_SIZE = (64, 64)
+# The project's icon, already a 64x64 PNG
+DEFAULT_ICON_PATH = Path(__file__).parent / "assets" / "server-icon.png"
 
 
 def _is_url(source: str) -> bool:
@@ -40,6 +42,12 @@ def _read_file(path: Path) -> bytes:
     return path.read_bytes()
 
 
+def _point_pumpkin_at_icon(runtime_dir: Path) -> None:
+    # Pumpkin only reads an icon from `favicon_path`, otherwise it shows its built-in one. The path is relative
+    # to the working directory, the runtime directory. Kept when ICON is removed, like the icon itself.
+    merge_file_content(runtime_dir / PUMPKIN_CONFIG_FILENAME, f'use_favicon = true\nfavicon_path = "{ICON_FILENAME}"\n')
+
+
 async def apply_icon(
     source: str | None,
     runtime_dir: Path,
@@ -50,11 +58,18 @@ async def apply_icon(
     """Write `server-icon.png` from *source*. When *source* is unset, the icon is kept but no longer managed."""
     await _write_icon(source, runtime_dir, lockfile, tokens)
     if source is not None and platform == PlatformType.PUMPKIN and (runtime_dir / ICON_FILENAME).is_file():
-        # Pumpkin only reads an icon from `favicon_path`, otherwise it shows its built-in one. The path is relative
-        # to the working directory, the runtime directory. Kept when ICON is removed, like the icon itself.
-        merge_file_content(
-            runtime_dir / PUMPKIN_CONFIG_FILENAME, f'use_favicon = true\nfavicon_path = "{ICON_FILENAME}"\n'
-        )
+        _point_pumpkin_at_icon(runtime_dir)
+
+
+def apply_default_icon(runtime_dir: Path, platform: PlatformType | None = None) -> None:
+    """Give a server without an icon the project's icon. An existing `server-icon.png` is never replaced."""
+    icon_path = runtime_dir / ICON_FILENAME
+    if icon_path.exists():
+        return
+    icon_path.write_bytes(DEFAULT_ICON_PATH.read_bytes())
+    log_change("created", ICON_FILENAME, reason="default icon")
+    if platform == PlatformType.PUMPKIN:
+        _point_pumpkin_at_icon(runtime_dir)
 
 
 async def _write_icon(
