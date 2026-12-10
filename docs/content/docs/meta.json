@@ -4,6 +4,7 @@
     "---Setup---",
     "docker",
     "environment",
+    "builder",
     "---Platforms---",
     "platforms",
     "---Plugins, Mods & Datapacks---",

@@ -1,0 +1,24 @@
+---
+title: Server Builder
+description: Click together a docker-compose.yml for your server
+full: true
+---
+
+Pick your platform and settings, and copy the `docker-compose.yml` that runs them. Nothing leaves your browser.
+
+The tabs cover the server basics, the world, players, networking, plugins, mods and datapacks, and some advanced
+options. Settings you leave on their default aren't written to the file. Settings without their own
+[variable](environment#server-properties-shortcuts) are added to `server.properties` through [`CONFIG_PATHS`](config).
+
+<ServerBuilder />
+
+## Start the server
+
+1. Save the file as `docker-compose.yml` in an empty folder.
+2. Run `docker compose up -d` in that folder.
+3. Follow the startup with `docker compose logs -f`. The server is ready once the container shows as `healthy` in
+   `docker ps`.
+
+The world, configs, plugins and mods are stored in `./data`, so they survive restarts and updates. The builder only
+covers the common settings, see the [environment variables](environment), [plugins](plugins), [mods](mods) and
+[templates](templates) for everything else.

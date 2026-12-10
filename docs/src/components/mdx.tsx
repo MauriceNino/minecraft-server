@@ -1,10 +1,12 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
+import { ServerBuilder } from '@/components/server-builder';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    ServerBuilder,
     img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
       return <ImageZoom {...(props as any)} />;
     },

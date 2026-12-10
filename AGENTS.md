@@ -20,6 +20,17 @@ listed (navigation, the platform overview table, `environment.mdx`).
 ## Docs
 
 - Change the docs in the same commit as the code they describe, not in a separate docs commit.
+- Keep doc changes focused: document a change on the page where a user would look for it, not on every page it affects.
+  For example, a new parameter of a provider goes on that provider's page, not on every platform page, and a feature of
+  a platform goes on that platform's page, not on the provider pages. Only repeat it elsewhere when it is critical
+  enough that a user who doesn't read further would otherwise get it wrong; then keep it to a short note with a link.
+- Keep the whole docs in sync with the program, not only the pages you add: when a change touches a feature, platform,
+  provider or environment variable, check every page that lists or summarizes it and update it. That includes the
+  introduction (`docs/content/docs/index.mdx`), the landing page (`docs/src/app/(home)/page.tsx`), the platform and
+  provider overview tables, `environment.mdx` and the FAQ.
+- Keep the server builder (`docs/src/components/server-builder.tsx`, `docs/src/components/server-versions.ts`) in sync
+  with the program: when a change adds, renames, removes or changes the default of an environment variable, a platform
+  or a backup option, update the builder in the same commit.
 - American English (`color`, not `colour`).
 - Hints and warnings are Fumadocs `<Callout>` components, not GitHub-style `> [!TIP]` blocks, which render as raw
   text.
